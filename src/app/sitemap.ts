@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { ARTIGOS } from "@/lib/artigos";
+import { artigosPublicados } from "@/lib/artigos";
 import { CATEGORIAS } from "@/lib/catalogo";
 import { buscarCatalogo } from "@/lib/bling/produtos";
 import { NAV, SITE } from "@/lib/site";
@@ -8,6 +8,9 @@ import { NAV, SITE } from "@/lib/site";
  * Sitemap com as páginas, as categorias, os 63 produtos (menos os ocultos) e
  * os artigos. Sem `lastModified` inventado: data só onde ela é real (artigos).
  */
+// Artigos programados entram no sitemap no dia marcado.
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // /kambadaplay fica de fora: sem conta ele redireciona (307) e o hub é noindex.
   // No lugar entram as portas públicas do Play: a apresentação, o quiz sem cadastro, os planos e como instalar o app.
@@ -37,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Catálogo indisponível: o sitemap sai sem produtos em vez de falhar.
   }
 
-  const artigos: MetadataRoute.Sitemap = ARTIGOS.map((artigo) => ({
+  const artigos: MetadataRoute.Sitemap = artigosPublicados().map((artigo) => ({
     url: new URL(`/cultura/${artigo.slug}`, SITE.url).toString(),
     lastModified: new Date(artigo.atualizado ?? artigo.data),
     changeFrequency: "yearly",

@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { og } from "@/lib/seo/og";
 import Image from "next/image";
 import Link from "next/link";
-import { ARTIGOS, dataPorExtenso } from "@/lib/artigos";
+import { artigosPublicados, dataPorExtenso } from "@/lib/artigos";
+
+// Artigos programados entram sozinhos no dia marcado (renova de hora em hora).
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Explore a cultura maranhense",
@@ -30,7 +33,7 @@ export default function Cultura() {
       <section>
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <ul className="grid gap-8 md:grid-cols-3">
-            {ARTIGOS.map((artigo) => (
+            {artigosPublicados().map((artigo) => (
               <li
                 key={artigo.slug}
                 className="flex flex-col rounded-2xl border border-borda bg-superficie p-7 transition-colors hover:border-kambada-amarelo-escuro"

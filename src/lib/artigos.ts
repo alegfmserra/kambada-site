@@ -199,6 +199,26 @@ const IMG = {
     licenca: CC_BY_SA_4,
     fonte: "https://commons.wikimedia.org/wiki/File:Museu_do_Reggae_do_Maranh%C3%A3o_-_02.jpg",
   },
+  palacioFachada: {
+    src: "/cultura/palacio-dos-leoes-fachada.webp",
+    alt: "Fachada branca do Palácio dos Leões com janelas em arco, bandeiras no alto e esculturas de leões na entrada, sob céu azul",
+    largura: 1200,
+    altura: 675,
+    legenda: "Palácio dos Leões, sede do Governo do Maranhão e museu aberto ao público, no Centro Histórico de São Luís.",
+    credito: "Bruno David Goulart Sampaio",
+    licenca: CC_BY_SA_4,
+    fonte: "https://commons.wikimedia.org/wiki/File:Fachada_do_Pal%C3%A1cio_Dos_Le%C3%B5es.jpg",
+  },
+  palacioPorDoSol: {
+    src: "/cultura/palacio-dos-leoes-por-do-sol.webp",
+    alt: "Pôr do sol sobre a água visto do alto, com palmeiras em silhueta em primeiro plano",
+    largura: 1200,
+    altura: 900,
+    legenda: "Fim de tarde visto do Palácio dos Leões.",
+    credito: "Gerda Arendt",
+    licenca: { nome: "CC0 1.0", url: "https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br" },
+    fonte: "https://commons.wikimedia.org/wiki/File:S%C3%A3o_Lu%C3%ADs,_Pal%C3%A1cio_dos_Le%C3%B5es,_sunset.jpg",
+  },
   guaranaJesus: {
     src: "/cultura/guarana-jesus.webp",
     alt: "Lata cor-de-rosa de Guaraná Jesus ao lado de um copo com o refrigerante rosado, gelo e uma rodela de limão",
@@ -212,6 +232,369 @@ const IMG = {
 } satisfies Record<string, Imagem>;
 
 export const ARTIGOS: Artigo[] = [
+  {
+    slug: "roteiro-natal-centro-historico-sao-luis",
+    titulo: "Uma noite de Natal no Centro Histórico de São Luís: museu, luzes e caminhada",
+    tituloSeo: "Natal no Centro Histórico de São Luís: roteiro",
+    descricaoSeo:
+      "Museu do Palácio dos Leões de graça à tarde, show de luzes à noite e caminhada pelo casario: um roteiro de Natal no Centro Histórico de São Luís.",
+    resumo:
+      "Um roteiro simples para viver o Natal no coração de São Luís: museu de graça à tarde, show de luzes no Palácio dos Leões à noite e uma caminhada pelo casario de azulejos, vestido maranhense que só.",
+    categoria: "Roteiro",
+    data: "2026-12-11",
+    tempoLeitura: "5 min",
+    capa: IMG.azulejos,
+    palavrasChave: [
+      "natal centro histórico são luís",
+      "roteiro são luís dezembro",
+      "museu do palácio dos leões",
+      "show de luzes palácio dos leões",
+      "o que fazer à noite em são luís",
+      "natal são luís 2026",
+    ],
+    chamadaPlay:
+      "Gostou do casario? Em casa, a criançada continua o passeio nos jogos do Kambada Play. Experimente o quiz sem cadastro.",
+    blocos: [
+      {
+        tipo: "paragrafo",
+        texto:
+          "Quem mora em São Luís às vezes esquece o que tem no quintal. O Centro Histórico, Patrimônio Mundial da Unesco desde 1997, fica ainda mais bonito em dezembro, quando as luzes de Natal se juntam ao casario de azulejos. Este roteiro cabe numa tarde e numa noite, de preferência em família, e usa só o que os órgãos oficiais já confirmaram.",
+      },
+      { tipo: "subtitulo", texto: "1. Comece à tarde no Museu do Palácio dos Leões" },
+      {
+        tipo: "paragrafo",
+        texto:
+          "O museu fica na sede do Governo do Estado, na Avenida Dom Pedro II, e a entrada é gratuita. Abre de terça a domingo: às terças das 10h às 17h e de quarta a domingo das 9h às 17h. Lá dentro estão os salões nobres, móveis, porcelanas, telas e a pinacoteca, com obras de artistas brasileiros e estrangeiros. Grupos de mais de 10 pessoas agendam pelo Instagram do museu ou por telefone. Nos feriados de fim de ano, confirme o horário antes de ir.",
+      },
+      { tipo: "subtitulo", texto: "2. Espere o sol baixar" },
+      { tipo: "imagem", imagem: IMG.palacioPorDoSol },
+      {
+        tipo: "paragrafo",
+        texto:
+          "Ao sair do museu, fique por perto para ver o fim de tarde. É a hora em que o calor dá trégua e a cidade muda de cor. Leve água, chapéu ou boné e sapato confortável: o calçamento de pedra e as ladeiras pedem passo firme.",
+      },
+      { tipo: "subtitulo", texto: "3. Veja o show de luzes do Palácio dos Leões" },
+      {
+        tipo: "paragrafo",
+        texto:
+          "Desde 11 de dezembro, o Governo do Maranhão monta decoração especial e show de luzes em frente ao Palácio dos Leões. Até a publicação deste roteiro, os horários das apresentações e a data de encerramento não tinham sido divulgados. Chegue no começo da noite e confira os canais oficiais do Governo antes de sair de casa.",
+      },
+      { tipo: "subtitulo", texto: "4. Caminhe pelo casario iluminado" },
+      {
+        tipo: "paragrafo",
+        texto:
+          "Depois das luzes, vale uma volta a pé pela Praia Grande, olhando as fachadas de azulejo. A Prefeitura de São Luís também prepara o Natal de São Luís 2026 no Centro Histórico, com decoração inspirada na cultura popular ludovicense e programação artística. Quando a programação for anunciada, este roteiro ganha mais paradas.",
+      },
+      { tipo: "subtitulo", texto: "5. Vá a caráter: maranhense que só" },
+      {
+        tipo: "paragrafo",
+        texto:
+          "Passeio no Centro Histórico pede roupa leve e com a cara daqui. Uma camisa estampada com o boi, os guarás ou o caranguejinho, um boné para o sol e uma ecobag com os azulejos de São Luís para guardar a água e as lembranças. A Kambada não tem loja física: escolha no site e receba em casa.",
+      },
+      {
+        tipo: "links",
+        titulo: "Para ir maranhense que só",
+        itens: [
+          { texto: "Camisa Caranguejinho Maranhense que só", href: "/loja/camisas/camisa-caranguejinho-maranhense-que-so-16741262067" },
+          { texto: "Camisa Revoada dos Guarás", href: "/loja/camisas/camisa-revoada-dos-guaras-16698806570" },
+          { texto: "Boné Marinho Maranhense que só", href: "/loja/bones/bone-marinho-maranhense-que-so-16701478099" },
+          { texto: "Ecobag São Luís Azulejos", href: "/loja/ecobags/ecobag-sao-luis-azulejos-16701491047" },
+          { texto: "Todas as camisas da Kambada", href: "/loja/camisas" },
+        ],
+      },
+      {
+        tipo: "links",
+        titulo: "Canais oficiais para conferir horários",
+        itens: [
+          { texto: "Governo do Maranhão: anúncio do Natal 2026 (ma.gov.br)", href: "https://www.ma.gov.br/todas-as-noticias/governo-do-maranhao-prepara-decoracao-e-show-de-luzes-para-celebrar-o-natal-2026" },
+          { texto: "Governo do Maranhão no Instagram (@governoma)", href: "https://www.instagram.com/governoma" },
+          { texto: "Museu do Palácio dos Leões no Instagram (@museudopalaciodosleoes)", href: "https://www.instagram.com/museudopalaciodosleoes" },
+          { texto: "Prefeitura de São Luís no Instagram (@prefeiturasaoluis)", href: "https://www.instagram.com/prefeiturasaoluis" },
+        ],
+      },
+      {
+        tipo: "destaque",
+        texto: "O Natal em São Luís não tem neve. Tem azulejo brilhando, brisa de fim de tarde e gente conversando na calçada.",
+      },
+      {
+        tipo: "links",
+        titulo: "Leia também",
+        itens: [
+          { texto: "Natal em São Luís 2026: o que já está confirmado", href: "/cultura/natal-em-sao-luis-2026" },
+          { texto: "Natal com música e solidariedade: concerto grátis e campanha de brinquedos", href: "/cultura/natal-solidario-e-musica-sesc-sao-luis-2026" },
+          { texto: "São Luís em três sensações: azulejos, reggae e Guaraná Jesus", href: "/cultura/sao-luis-em-tres-sensacoes" },
+        ],
+      },
+    ],
+    perguntas: [
+      {
+        pergunta: "Precisa agendar a visita ao Museu do Palácio dos Leões?",
+        resposta:
+          "Só grupos de mais de 10 pessoas ou escolas, pelo Instagram do museu ou por telefone. Para os demais, a visita é livre e gratuita.",
+      },
+      {
+        pergunta: "Qual o horário do show de luzes do Palácio dos Leões?",
+        resposta:
+          "O Governo do Maranhão anunciou o início em 11 de dezembro de 2026, mas não divulgou os horários na nota oficial. Confira os canais do Governo antes de ir.",
+      },
+      {
+        pergunta: "A Kambada tem loja no Centro Histórico?",
+        resposta:
+          "Não. A Kambada vende pelo site somoskambada.com.br, com entrega para todo o Brasil e opções para a Grande São Luís.",
+      },
+    ],
+    fontes: [
+      { texto: "Governo do Maranhão — Governo prepara decoração e show de luzes para celebrar o Natal 2026 (01/12/2026)", href: "https://www.ma.gov.br/todas-as-noticias/governo-do-maranhao-prepara-decoracao-e-show-de-luzes-para-celebrar-o-natal-2026" },
+      { texto: "Secretaria de Estado de Governo — Museu do Palácio dos Leões: visitação", href: "https://www.segov.ma.gov.br/servicos/museu-do-palacio-dos-leoes" },
+      { texto: "Prefeitura de São Luís — Edital de Chamamento nº 14/2026, Projeto Natal de São Luís 2026", href: "https://www.saoluis.ma.gov.br/portal/editais/0/5/4239/" },
+    ],
+  },
+  {
+    slug: "natal-solidario-e-musica-sesc-sao-luis-2026",
+    titulo: "Natal com música e solidariedade em São Luís: concerto grátis e campanha de brinquedos",
+    tituloSeo: "Concerto grátis e Natal solidário no Sesc São Luís",
+    descricaoSeo:
+      "Concerto gratuito no Teatro Sesc em 9 de dezembro e doação de brinquedos até 11 de dezembro: dois jeitos de viver o Natal de 2026 em São Luís.",
+    resumo:
+      "Natal também é ouvir música junto e lembrar de quem precisa. Em dezembro, o Sesc em São Luís tem as duas coisas: um concerto de graça no dia 9 e uma campanha de brinquedos até o dia 11.",
+    categoria: "Agenda",
+    data: "2026-12-08",
+    tempoLeitura: "4 min",
+    capa: IMG.matracasMaioba,
+    palavrasChave: [
+      "concerto gratuito são luís",
+      "teatro sesc napoleão ewerton",
+      "doação de brinquedos são luís",
+      "natal solidário são luís 2026",
+      "sesc maranhão dezembro",
+      "o que fazer em são luís dezembro",
+    ],
+    chamadaPlay:
+      "Música também se aprende brincando: no Kambada Play a criançada monta a própria matraca. Experimente o quiz sem cadastro.",
+    blocos: [
+      {
+        tipo: "paragrafo",
+        texto:
+          "No Maranhão, festa boa é festa que junta gente. Do arraial ao Natal, a alegria daqui é coletiva. Em dezembro de 2026, o Sesc em São Luís faz dois convites que combinam com esse espírito: um concerto de graça e uma campanha para garantir brinquedo a crianças atendidas por instituições sociais.",
+      },
+      { tipo: "subtitulo", texto: "Concerto dos Cursos Livres de Música: quarta, 9 de dezembro" },
+      {
+        tipo: "paragrafo",
+        texto:
+          "Às 19h do dia 9, o Teatro Sesc Napoleão Ewerton recebe o concerto de encerramento dos Cursos Livres de Música 2026, projeto ligado ao Sesc Musicar. Sobem ao palco 11 turmas de canto popular, violão, violino, saxofone e bateria, mostrando o que aprenderam no ano. É noite de gente da cidade no palco e de família na plateia.",
+      },
+      {
+        tipo: "lista",
+        itens: [
+          "Quando: quarta-feira, 9 de dezembro de 2026, às 19h.",
+          "Onde: Teatro Sesc Napoleão Ewerton, no condomínio Fecomércio/Sesc/Senac, Avenida dos Holandeses.",
+          "Quanto: entrada gratuita, com ingresso retirado na bilheteria uma hora antes do início.",
+        ],
+      },
+      { tipo: "subtitulo", texto: "Doe um brinquedo até 11 de dezembro" },
+      {
+        tipo: "paragrafo",
+        texto:
+          "O programa Sesc Mesa Brasil recebe brinquedos novos ou seminovos, em bom estado, até 11 de dezembro. As caixas de coleta ficam em todas as unidades do Sesc em São Luís e na sede do programa, no Calhau. Os brinquedos são entregues a crianças atendidas por instituições sociais parceiras. O Sesc também faz o Brechik, um bazar solidário cuja renda compra brinquedos novos; a data do bazar não foi divulgada.",
+      },
+      { tipo: "subtitulo", texto: "Por que isso combina com o Natal maranhense" },
+      {
+        tipo: "paragrafo",
+        texto:
+          "O Natal aqui tem cheiro de família reunida e de vizinho que chega sem avisar. Ouvir música junto e repartir o que se tem são dois jeitos antigos de fazer festa, e continuam valendo. E o mês ainda tem mais: a partir de 11 de dezembro, o Governo do Maranhão acende o show de luzes no Palácio dos Leões.",
+      },
+      { tipo: "subtitulo", texto: "Vá ao teatro maranhense que só" },
+      {
+        tipo: "paragrafo",
+        texto:
+          "Concerto de fim de ano pede roupa arrumada sem perder o jeito daqui. Uma camisa com o tambor, o boi ou o caboclo de pena vai bem no teatro e na confraternização depois. E se a ideia é presentear no amigo secreto, uma matraca ou uma camisa contam uma história do Maranhão. Tudo pelo site, com entrega para todo o Brasil.",
+      },
+      {
+        tipo: "links",
+        titulo: "Para ir maranhense que só",
+        itens: [
+          { texto: "Camisa Tambor", href: "/loja/camisas/camisa-tambor-16719577340" },
+          { texto: "Camisa Boi Maranhense que só", href: "/loja/camisas/camisa-boi-maranhense-que-so-16698811730" },
+          { texto: "Camisa Caboclo de Pena", href: "/loja/camisas/camisa-caboclo-de-pena-16698809408" },
+          { texto: "Matraca Kambada Mini, para presentear", href: "/loja/matracas/matraca-kambada-mini-16722498758" },
+          { texto: "Ver a loja inteira", href: "/loja" },
+        ],
+      },
+      {
+        tipo: "links",
+        titulo: "Canais oficiais do Sesc",
+        itens: [
+          { texto: "Sesc Maranhão: concerto de 9 de dezembro (sescma.com.br)", href: "https://www.sescma.com.br/2026/11/27/concerto-gratuito-marca-encerramento-dos-cursos-livres-de-musica-no-dia-9-de-dezembro/" },
+          { texto: "Sesc Maranhão: Campanha Solidária de Natal 2026 (sescma.com.br)", href: "https://www.sescma.com.br/2026/11/30/sesc-mesa-brasil-lanca-campanha-solidaria-de-natal-2026-com-arrecadacao-de-brinquedos/" },
+          { texto: "Sesc Maranhão no Instagram (@sesc_ma)", href: "https://www.instagram.com/sesc_ma" },
+        ],
+      },
+      {
+        tipo: "destaque",
+        texto: "Natal maranhense é assim: música tocando, mesa cheia e um brinquedo a mais para quem precisa.",
+      },
+      {
+        tipo: "links",
+        titulo: "Leia também",
+        itens: [
+          { texto: "Natal em São Luís 2026: o que já está confirmado", href: "/cultura/natal-em-sao-luis-2026" },
+          { texto: "A matraca: o instrumento que dita o ritmo do Bumba Meu Boi", href: "/cultura/matraca-o-instrumento-que-dita-o-ritmo" },
+        ],
+      },
+    ],
+    perguntas: [
+      {
+        pergunta: "Como pego o ingresso do concerto do Sesc no dia 9 de dezembro?",
+        resposta:
+          "Na bilheteria do Teatro Sesc Napoleão Ewerton, uma hora antes do início, que é às 19h. A entrada é gratuita.",
+      },
+      {
+        pergunta: "Onde deixo o brinquedo para doação?",
+        resposta:
+          "Nas caixas de coleta do Sesc Mesa Brasil, em todas as unidades do Sesc em São Luís e na sede do programa, no Calhau, até 11 de dezembro de 2026.",
+      },
+      {
+        pergunta: "Pode doar brinquedo usado?",
+        resposta: "Pode, desde que seja seminovo e esteja em bom estado de conservação.",
+      },
+    ],
+    fontes: [
+      { texto: "Sesc Maranhão — Concerto gratuito marca encerramento dos Cursos Livres de Música no dia 9 de dezembro (27/11/2026)", href: "https://www.sescma.com.br/2026/11/27/concerto-gratuito-marca-encerramento-dos-cursos-livres-de-musica-no-dia-9-de-dezembro/" },
+      { texto: "Sesc Maranhão — Sesc Mesa Brasil lança Campanha Solidária de Natal 2026 (30/11/2026)", href: "https://www.sescma.com.br/2026/11/30/sesc-mesa-brasil-lanca-campanha-solidaria-de-natal-2026-com-arrecadacao-de-brinquedos/" },
+      { texto: "Governo do Maranhão — Decoração e show de luzes do Natal 2026 (01/12/2026)", href: "https://www.ma.gov.br/todas-as-noticias/governo-do-maranhao-prepara-decoracao-e-show-de-luzes-para-celebrar-o-natal-2026" },
+    ],
+  },
+  {
+    slug: "natal-em-sao-luis-2026",
+    titulo: "Natal em São Luís 2026: o que já está confirmado para aproveitar dezembro",
+    tituloSeo: "Natal em São Luís 2026: programação e o que fazer",
+    descricaoSeo:
+      "Show de luzes no Palácio dos Leões a partir de 11/12, concerto grátis do Sesc e museu aberto: o Natal de São Luís em 2026, só com fonte oficial.",
+    resumo:
+      "Dezembro em São Luís tem casario iluminado, música e a cidade cheia de gente que volta para casa. Reunimos o que os órgãos oficiais já confirmaram para o Natal de 2026, e atualizamos quando sair mais.",
+    categoria: "Guia",
+    data: "2026-12-06",
+    tempoLeitura: "5 min",
+    capa: IMG.palacioFachada,
+    palavrasChave: [
+      "natal em são luís 2026",
+      "programação de natal são luís",
+      "o que fazer em são luís em dezembro",
+      "show de luzes palácio dos leões",
+      "natal maranhão 2026",
+      "réveillon são luís",
+    ],
+    chamadaPlay:
+      "Nas férias, a criançada pode brincar com a cultura do Maranhão: jogos, HQs e o Arraial em 3D. Experimente o quiz sem cadastro.",
+    blocos: [
+      {
+        tipo: "paragrafo",
+        texto:
+          "Tem uma hora, no fim da tarde, em que o Centro Histórico de São Luís muda de cor. O sol baixa, o calor dá uma trégua e os azulejos ganham outro brilho. Em dezembro essa hora fica ainda melhor, porque é quando as luzes de Natal acendem. Este guia reúne só o que já foi anunciado por fonte oficial para o Natal de 2026. O que ainda não saiu está marcado, e a gente atualiza o texto quando as programações forem publicadas.",
+      },
+      { tipo: "subtitulo", texto: "Show de luzes no Palácio dos Leões, a partir de 11 de dezembro" },
+      {
+        tipo: "paragrafo",
+        texto:
+          "O Governo do Maranhão anunciou que a programação visual de Natal de 2026 começa em 11 de dezembro, com decoração especial e show de luzes em frente ao Palácio dos Leões, na Avenida Dom Pedro II. Em Imperatriz, o calçadão também ganha decoração. Os horários do show e a data de encerramento ainda não foram divulgados: confirme antes de ir.",
+      },
+      {
+        tipo: "paragrafo",
+        texto:
+          "Dica da casa: o Palácio é também o Museu do Palácio dos Leões, aberto de terça a domingo, sem cobrar entrada (terças das 10h às 17h; de quarta a domingo das 9h às 17h). Dá para visitar os salões à tarde e ficar por perto para ver as luzes acenderem.",
+      },
+      { tipo: "subtitulo", texto: "Música de graça no Sesc, dia 9" },
+      {
+        tipo: "paragrafo",
+        texto:
+          "Na quarta-feira, 9 de dezembro, às 19h, o Teatro Sesc Napoleão Ewerton, na Avenida dos Holandeses, recebe o concerto de encerramento dos Cursos Livres de Música do Sesc, com turmas de canto popular, violão, violino, saxofone e bateria. A entrada é gratuita: o ingresso é retirado na bilheteria uma hora antes.",
+      },
+      { tipo: "subtitulo", texto: "Natal solidário: doe um brinquedo até 11 de dezembro" },
+      {
+        tipo: "paragrafo",
+        texto:
+          "O Sesc Mesa Brasil recebe brinquedos novos ou seminovos, em bom estado, até 11 de dezembro. As caixas de coleta ficam em todas as unidades do Sesc em São Luís e na sede do programa, no Calhau. Os brinquedos vão para crianças atendidas por instituições sociais parceiras.",
+      },
+      { tipo: "subtitulo", texto: "O Natal da Prefeitura no Centro Histórico (a confirmar)" },
+      {
+        tipo: "paragrafo",
+        texto:
+          "A Prefeitura de São Luís abriu o edital do Projeto Natal de São Luís 2026, que prevê decoração temática com elementos da cultura popular ludovicense, programação artística e ações de valorização da cultura maranhense no Centro Histórico. Até 6 de dezembro, datas, pontos decorados e atrações não tinham sido anunciados. Assim que sair a programação, ela entra aqui.",
+      },
+      { tipo: "subtitulo", texto: "E a virada do ano?" },
+      {
+        tipo: "paragrafo",
+        texto:
+          "A programação do Réveillon para a virada de 2027 ainda não foi anunciada pelos órgãos oficiais. Quando sair, atualizamos este guia.",
+      },
+      { tipo: "subtitulo", texto: "Vista-se maranhense que só" },
+      {
+        tipo: "paragrafo",
+        texto:
+          "Natal em São Luís é de roupa leve e com a nossa cara: uma camisa estampada com o caranguejinho, o boi ou os guarás, um pareô para o calor, um boné para o fim de tarde. Para quem vem de fora, é a lembrança que volta na mala; para quem é daqui, é o presente que conta de onde a gente vem. A Kambada não tem loja física nem ateliê aberto a visitas: tudo é vendido pelo site, com entrega para todo o Brasil.",
+      },
+      {
+        tipo: "links",
+        titulo: "Para ir maranhense que só",
+        itens: [
+          { texto: "Camisa Caranguejinho Maranhense que só", href: "/loja/camisas/camisa-caranguejinho-maranhense-que-so-16741262067" },
+          { texto: "Camisa Boi Maranhense que só", href: "/loja/camisas/camisa-boi-maranhense-que-so-16698811730" },
+          { texto: "Camisa Alusiva São Luís", href: "/loja/camisas/camisa-alusiva-sao-luis-16698811377" },
+          { texto: "Pareôs", href: "/loja/pareos" },
+          { texto: "Bonés", href: "/loja/bones" },
+        ],
+      },
+      {
+        tipo: "links",
+        titulo: "Canais oficiais para acompanhar a programação",
+        itens: [
+          { texto: "Governo do Maranhão: Natal 2026 (ma.gov.br)", href: "https://www.ma.gov.br/todas-as-noticias/governo-do-maranhao-prepara-decoracao-e-show-de-luzes-para-celebrar-o-natal-2026" },
+          { texto: "Governo do Maranhão no Instagram (@governoma)", href: "https://www.instagram.com/governoma" },
+          { texto: "Secretaria de Cultura do Maranhão no Instagram (@cultura.maranhao)", href: "https://www.instagram.com/cultura.maranhao" },
+          { texto: "Prefeitura de São Luís: notícias", href: "https://www.saoluis.ma.gov.br/portal/noticias" },
+          { texto: "Prefeitura de São Luís no Instagram (@prefeiturasaoluis)", href: "https://www.instagram.com/prefeiturasaoluis" },
+          { texto: "Sesc Maranhão no Instagram (@sesc_ma)", href: "https://www.instagram.com/sesc_ma" },
+        ],
+      },
+      {
+        tipo: "destaque",
+        texto: "Em dezembro, São Luís acende as luzes e abre a porta para quem volta. Aproveite com calma e com a cara daqui.",
+      },
+      {
+        tipo: "links",
+        titulo: "Leia também",
+        itens: [
+          { texto: "São Luís em três sensações: azulejos, reggae e Guaraná Jesus", href: "/cultura/sao-luis-em-tres-sensacoes" },
+          { texto: "Vila Galé chega a São Luís: o hotel da ópera na Praia Grande", href: "/cultura/vila-gale-opera-sao-luis-centro-historico" },
+          { texto: "Tambor de Crioula: o que é, como funciona e onde ver em São Luís", href: "/cultura/tambor-de-crioula-sao-luis" },
+        ],
+      },
+    ],
+    perguntas: [
+      {
+        pergunta: "Quando começa o show de luzes do Palácio dos Leões em 2026?",
+        resposta:
+          "Em 11 de dezembro de 2026, segundo o Governo do Maranhão. Os horários do show ainda não foram divulgados na nota oficial.",
+      },
+      {
+        pergunta: "O Museu do Palácio dos Leões cobra entrada?",
+        resposta:
+          "Não. A visita é gratuita, às terças das 10h às 17h e de quarta a domingo das 9h às 17h. Grupos de mais de 10 pessoas agendam antes.",
+      },
+      {
+        pergunta: "O concerto do Sesc no dia 9 de dezembro é gratuito?",
+        resposta:
+          "Sim. O ingresso é retirado na bilheteria do Teatro Sesc Napoleão Ewerton uma hora antes do início, às 19h.",
+      },
+    ],
+    fontes: [
+      { texto: "Governo do Maranhão — Governo prepara decoração e show de luzes para celebrar o Natal 2026 (01/12/2026)", href: "https://www.ma.gov.br/todas-as-noticias/governo-do-maranhao-prepara-decoracao-e-show-de-luzes-para-celebrar-o-natal-2026" },
+      { texto: "Secretaria de Estado de Governo — Museu do Palácio dos Leões: visitação", href: "https://www.segov.ma.gov.br/servicos/museu-do-palacio-dos-leoes" },
+      { texto: "Sesc Maranhão — Concerto gratuito no dia 9 de dezembro (27/11/2026)", href: "https://www.sescma.com.br/2026/11/27/concerto-gratuito-marca-encerramento-dos-cursos-livres-de-musica-no-dia-9-de-dezembro/" },
+      { texto: "Sesc Maranhão — Campanha Solidária de Natal 2026 (30/11/2026)", href: "https://www.sescma.com.br/2026/11/30/sesc-mesa-brasil-lanca-campanha-solidaria-de-natal-2026-com-arrecadacao-de-brinquedos/" },
+      { texto: "Prefeitura de São Luís — Edital de Chamamento nº 14/2026, Projeto Natal de São Luís 2026", href: "https://www.saoluis.ma.gov.br/portal/editais/0/5/4239/" },
+    ],
+  },
   {
     slug: "tambor-de-crioula-sao-luis",
     titulo: "Tambor de Crioula: o que é, como funciona e onde ver em São Luís",
@@ -1112,6 +1495,25 @@ export const ARTIGOS: Artigo[] = [
 
 export function artigoPorSlug(slug: string): Artigo | undefined {
   return ARTIGOS.find((a) => a.slug === slug);
+}
+
+/**
+ * Publicação programada (pedido do Alexandre, 06/12/2026: "as publicações se
+ * liberam com o tempo, para não saírem todas juntas"). Um artigo só aparece
+ * no site, na home, na listagem e no sitemap a partir da sua `data`, contada
+ * no horário de São Luís (UTC−3). As páginas renovam de hora em hora, então o
+ * artigo entra no ar sozinho no dia marcado, sem novo deploy.
+ */
+export function hojeEmSaoLuis(agora: Date = new Date()): string {
+  return agora.toLocaleDateString("en-CA", { timeZone: "America/Fortaleza" });
+}
+
+export function estaPublicado(artigo: Artigo, agora: Date = new Date()): boolean {
+  return artigo.data <= hojeEmSaoLuis(agora);
+}
+
+export function artigosPublicados(agora: Date = new Date()): Artigo[] {
+  return ARTIGOS.filter((a) => estaPublicado(a, agora));
 }
 
 export function dataPorExtenso(iso: string): string {

@@ -6,7 +6,7 @@ import FaixaBeneficios from "@/components/FaixaBeneficios";
 import BlocoPlay from "@/components/home/BlocoPlay";
 import VistaDeLista from "@/components/loja/VistaDeLista";
 import { itensDeLista } from "@/lib/analytics/cliques";
-import { ARTIGOS } from "@/lib/artigos";
+import { artigosPublicados } from "@/lib/artigos";
 import { buscarCatalogo } from "@/lib/bling/produtos";
 import { fotoDoProduto } from "@/lib/fotoDoProduto";
 import { FOTOS } from "@/lib/fotos";
@@ -59,7 +59,7 @@ export const revalidate = 600;
  */
 
 export default async function Home() {
-  const destaques = ARTIGOS.slice(0, 3);
+  const destaques = artigosPublicados().slice(0, 3);
   const [{ categorias, produtos }, procura] = await Promise.all([buscarCatalogo(), procuraDoSite()]);
   const temFoto = (p: (typeof produtos)[number]) => fotoDoProduto(p) !== null;
   // As mais procuradas dos últimos 30 dias (visita, carrinho, compra); sem dados, uma por categoria.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARTIGOS, artigoPorSlug, dataPorExtenso } from "./artigos";
+import { ARTIGOS, artigoPorSlug, artigosPublicados, dataPorExtenso, estaPublicado, hojeEmSaoLuis } from "./artigos";
 import { FOTOS, GALERIA_SOBRE } from "./fotos";
 import {
   CATEGORIAS,
@@ -54,8 +54,8 @@ describe("navegação", () => {
 });
 
 describe("artigos do blog", () => {
-  it("tem sete artigos publicados, o mais novo primeiro", () => {
-    expect(ARTIGOS).toHaveLength(7);
+  it("tem dez artigos (três de Natal programados), o mais novo primeiro", () => {
+    expect(ARTIGOS).toHaveLength(10);
     const datas = ARTIGOS.map((a) => a.data);
     expect([...datas].sort().reverse()).toEqual(datas);
   });
@@ -80,6 +80,32 @@ describe("artigos do blog", () => {
       expect(artigo.fontes.every((f) => f.href.startsWith("https://"))).toBe(true);
       expect(artigo.palavrasChave.length).toBeGreaterThanOrEqual(5);
       expect(artigo.blocos.some((b) => b.tipo === "links" && b.titulo === "Leia também")).toBe(true);
+    }
+  });
+
+  it("publicação programada: artigo só aparece a partir da data, no horário de São Luís", () => {
+    // 05/12 às 23h em São Luís ainda é 06/12 02h em UTC: o guia de Natal não pode aparecer antes.
+    const vespera = new Date("2026-12-06T02:00:00Z");
+    expect(hojeEmSaoLuis(vespera)).toBe("2026-12-05");
+    expect(artigosPublicados(vespera).map((a) => a.slug)).not.toContain("natal-em-sao-luis-2026");
+    const dia6 = new Date("2026-12-06T12:00:00Z");
+    const publicados = artigosPublicados(dia6).map((a) => a.slug);
+    expect(publicados).toContain("natal-em-sao-luis-2026");
+    expect(publicados).not.toContain("natal-solidario-e-musica-sesc-sao-luis-2026");
+    expect(publicados).not.toContain("roteiro-natal-centro-historico-sao-luis");
+    expect(artigosPublicados(new Date("2026-12-11T12:00:00Z")).length).toBe(ARTIGOS.length);
+  });
+
+  it("artigo não aponta para outro que ainda não saiu na data dele", () => {
+    for (const artigo of ARTIGOS) {
+      for (const bloco of artigo.blocos) {
+        if (bloco.tipo !== "links") continue;
+        for (const link of bloco.itens.filter((l) => l.href.startsWith("/cultura/"))) {
+          const alvo = artigoPorSlug(link.href.replace("/cultura/", ""));
+          // Vale para artigo já no ar apontar para um mais novo que também já saiu.
+          expect(!!alvo && (alvo.data <= artigo.data || estaPublicado(alvo)), `${artigo.slug} → ${link.href}`).toBe(true);
+        }
+      }
     }
   });
 

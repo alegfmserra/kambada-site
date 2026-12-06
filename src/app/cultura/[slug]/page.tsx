@@ -4,8 +4,9 @@ import Link from "next/link";
 import LinkWhatsApp from "@/components/LinkWhatsApp";
 import { notFound } from "next/navigation";
 import {
-  ARTIGOS,
   artigoPorSlug,
+  artigosPublicados,
+  estaPublicado,
   dataPorExtenso,
   type Imagem,
   type Link as LinkArtigo,
@@ -23,15 +24,19 @@ const CHAMADA_PLAY_PADRAO =
   "Jogos, HQs e o Arraial em 3D para a criançada brincar com a cultura maranhense. Experimente o quiz sem cadastro.";
 
 export function generateStaticParams() {
-  return ARTIGOS.map((a) => ({ slug: a.slug }));
+  return artigosPublicados().map((a) => ({ slug: a.slug }));
 }
+
+// Artigo programado: fica 404 até a data e entra no ar sozinho (renova de hora em hora).
+export const revalidate = 3600;
+export const dynamicParams = true;
 
 export async function generateMetadata({
   params,
 }: Props): Promise<Metadata> {
   const { slug } = await params;
   const artigo = artigoPorSlug(slug);
-  if (!artigo) return { title: "Artigo não encontrado" };
+  if (!artigo || !estaPublicado(artigo)) return { title: "Artigo não encontrado" };
 
   const imagem = { url: artigo.capa.src, width: artigo.capa.largura, height: artigo.capa.altura, alt: artigo.capa.alt };
 
@@ -116,7 +121,7 @@ function ItemLink({ link }: { link: LinkArtigo }) {
 export default async function Artigo({ params }: Props) {
   const { slug } = await params;
   const artigo = artigoPorSlug(slug);
-  if (!artigo) notFound();
+  if (!artigo || !estaPublicado(artigo)) notFound();
 
   const url = new URL(`/cultura/${artigo.slug}`, SITE.url).toString();
   const dadosEstruturados = [

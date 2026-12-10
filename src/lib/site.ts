@@ -12,6 +12,8 @@ export const SITE = {
   nomeCompleto: "Somos Kambada",
   razaoSocial: "Somos Kambada LTDA",
   cnpj: "51.894.535/0001-94",
+  /** Inscrição estadual (MA), como sai no emitente das NF-e autorizadas (NF 44, 09/12/2026). */
+  inscricaoEstadual: "128194383",
   descricao:
     "Marca maranhense que celebra o Bumba Meu Boi, o reggae e as tradições da Ilha do Amor. Moda e arte que vestem cultura.",
   url: "https://somoskambada.com.br",

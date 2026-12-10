@@ -352,8 +352,12 @@ export function executarPosVenda(
     // já vinculada — pronta entrega só (ver frete/etiqueta.ts). Desligar com
     // ETIQUETA_AUTOMATICA=0. Falhou (sem saldo, por exemplo)? Avisa a loja; o
     // botão da área de controle continua de onde parou.
+    // Uma tentativa só: a pós-venda roda de novo (webhook reenviado, cliente que
+    // volta à página, reconciliação) e, depois de uma falha, a loja pode já ter
+    // comprado a etiqueta à mão no Melhor Envio (pedido KMB-20261209-2BC6BA) —
+    // repetir compraria outra. Pedido já postado também nunca compra.
     const notaOk = process.env.BLING_EMITIR_NFE !== "1" || Boolean(r.nfe?.feitoEm);
-    if (process.env.ETIQUETA_AUTOMATICA !== "0" && !soTeste && !r.entrega.retirada && !r.entrega.local && !r.etiqueta?.idMe && notaOk) {
+    if (process.env.ETIQUETA_AUTOMATICA !== "0" && !soTeste && !r.entrega.retirada && !r.entrega.local && !r.etiqueta && !r.envio && notaOk) {
       const { gerarEtiqueta } = await import("../frete/etiqueta");
       const { alertar } = await import("../manutencao/alertas");
       try {

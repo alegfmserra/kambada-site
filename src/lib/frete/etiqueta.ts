@@ -83,6 +83,47 @@ async function itensComEmbalagem(r: RegistroPedido): Promise<ItemValidado[]> {
   });
 }
 
+/**
+ * A Azul Cargo não aceita só a chave da nota em envio comercial: o Melhor
+ * Envio recusa o carrinho com 422 "Anexar arquivo XML da nota fiscal é
+ * obrigatória para esta transportadora" (pedido KMB-20261209-2BC6BA). A doc do
+ * carrinho manda o conteúdo do XML em `options.invoice.xml_content`.
+ */
+export function exigeXmlDaNota(transportadora: string): boolean {
+  return /azul/i.test(transportadora);
+}
+
+/**
+ * Agência de postagem, obrigatória no carrinho para Azul, LATAM e Buslog
+ * quando o token é do painel. Azul em São Luís: PV014 (Av. Colares Moreira,
+ * Renascença) = agência 50346 no Melhor Envio; troca-se por
+ * MELHORENVIO_AGENCIA_AZUL sem mexer no código.
+ */
+export function agenciaDe(transportadora: string): number | undefined {
+  if (!/azul/i.test(transportadora)) return undefined;
+  const n = Number(process.env.MELHORENVIO_AGENCIA_AZUL ?? 50346);
+  return Number.isInteger(n) && n > 0 ? n : undefined;
+}
+
+/**
+ * O Bling devolve em `xml` o próprio XML ou um link para ele. Devolve o texto
+ * do XML, ou undefined se não der para obtê-lo. Exportada para teste.
+ */
+export async function textoDoXml(xml: string | undefined, baixar: typeof fetch = fetch): Promise<string | undefined> {
+  const t = xml?.trim();
+  if (!t) return undefined;
+  if (t.startsWith("<")) return t;
+  if (!t.startsWith("https://")) return undefined;
+  try {
+    const resposta = await baixar(t, { signal: AbortSignal.timeout(20_000) });
+    if (!resposta.ok) return undefined;
+    const texto = (await resposta.text()).trim();
+    return texto.startsWith("<") && texto.includes("<infNFe") ? texto : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Monta o corpo do carrinho do Melhor Envio. Exportada para teste. */
 export function montarFreteDoCarrinho(d: {
   ref: string;
@@ -90,6 +131,9 @@ export function montarFreteDoCarrinho(d: {
   itens: ItemValidado[];
   destinatario: { nome: string; documento: string; telefone: string; email: string; endereco: string; numero: string; complemento?: string; bairro: string; cidade: string; uf: string; cep: string };
   chaveNota?: string;
+  /** Conteúdo do XML da NF-e, para transportadora que o exige (ver exigeXmlDaNota). */
+  xmlNota?: string;
+  agencia?: number;
   urlDoPedido: string;
 }) {
   const caixa = montarCaixaUnica(d.itens);
@@ -105,6 +149,8 @@ export function montarFreteDoCarrinho(d: {
       phone: WHATSAPP.numero.replace(/^55/, ""),
       email: "somoskambada@gmail.com",
       company_document: so(SITE.cnpj),
+      // Envio comercial (com nota) pede a inscrição estadual do remetente.
+      state_register: d.chaveNota ? SITE.inscricaoEstadual : undefined,
       address: logradouro,
       number: numero ?? "s/n",
       district: ENDERECO_ATELIE.bairro,
@@ -135,7 +181,8 @@ export function montarFreteDoCarrinho(d: {
       own_hand: false,
       reverse: false,
       non_commercial: !d.chaveNota,
-      invoice: d.chaveNota ? { key: d.chaveNota } : undefined,
+      invoice: d.chaveNota ? { key: d.chaveNota, ...(d.xmlNota ? { xml_content: d.xmlNota } : {}) } : undefined,
+      agency: d.agencia,
       platform: "Site Kambada",
       tags: [{ tag: d.ref, url: d.urlDoPedido }],
     },
@@ -156,6 +203,7 @@ export async function gerarEtiqueta(
   if (r.entrega.retirada) throw new Error("pedido com retirada no ateliê não tem etiqueta");
   if (r.entrega.local) throw new Error("entrega por aplicativo não tem etiqueta do Melhor Envio");
   if (r.cancelamento?.concluidoEm || r.estorno) throw new Error("pedido cancelado");
+  if (r.envio?.codigo && !r.etiqueta?.idMe) throw new Error(`pedido já postado (rastreio ${r.envio.codigo}) — não compro outra etiqueta`);
   // Compra automática (no pagamento) só para pronta entrega: peça sob encomenda
   // leva dias para ficar pronta e a etiqueta tem prazo para ser postada — essas
   // a loja compra pelo botão quando a peça estiver pronta.
@@ -185,14 +233,26 @@ export async function gerarEtiqueta(
         );
       }
       let chaveNota: string | undefined;
+      let xmlNota: string | undefined;
       if (r.nfe?.idNota) {
-        chaveNota = (await chamarBling<{ data?: { chaveAcesso?: string } }>(`/nfe/${r.nfe.idNota}`, { revalidar: 0 })).data?.chaveAcesso;
+        const nota = (await chamarBling<{ data?: { chaveAcesso?: string; xml?: string } }>(`/nfe/${r.nfe.idNota}`, { revalidar: 0 })).data;
+        chaveNota = nota?.chaveAcesso;
+        if (chaveNota && exigeXmlDaNota(escolhida.transportadora)) {
+          xmlNota = await textoDoXml(nota?.xml);
+          if (!xmlNota) {
+            throw new Error(
+              `a ${escolhida.transportadora} exige o arquivo XML da nota e o Bling não o devolveu — gerar direto no Melhor Envio (calculadora → "Usar Nota Fiscal" com o XML)`,
+            );
+          }
+        }
       }
       const corpo = montarFreteDoCarrinho({
         ref,
         servicoId: escolhida.id,
         itens,
         chaveNota,
+        xmlNota,
+        agencia: agenciaDe(escolhida.transportadora),
         urlDoPedido: `${urlDoSite}/pedido?ref=${ref}`,
         destinatario: {
           nome: end.nome || pedido?.contato?.nome || r.cliente.nome,

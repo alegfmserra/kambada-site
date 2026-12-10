@@ -13,8 +13,12 @@ import { escaparHtml } from "./confirmacao";
 
 export const TRANSPORTADORAS = ["Correios", "Jadlog", "Loggi", "J&T Express", "Azul Cargo"] as const;
 
-/** Código de rastreio: letras e números, sem espaço (Correios: AA123456789BR). */
-export const FORMATO_RASTREIO = /^[A-Z0-9]{8,30}$/;
+/**
+ * Código de rastreio: letras, números e hífen no meio, sem espaço
+ * (Correios: AA123456789BR; Azul Cargo: AZL-FH89107524 — o hífen faz parte
+ * do código: sem ele o Melhor Rastreio não reconhece a transportadora).
+ */
+export const FORMATO_RASTREIO = /^[A-Z0-9][A-Z0-9-]{6,28}[A-Z0-9]$/;
 
 export function normalizarRastreio(codigo: string): string {
   return codigo.replace(/\s+/g, "").toUpperCase();
@@ -23,6 +27,12 @@ export function normalizarRastreio(codigo: string): string {
 /** Página de rastreio que aceita o código de qualquer uma das transportadoras usadas. */
 export function linkDeRastreio(codigo: string): string {
   return `https://www.melhorrastreio.com.br/rastreio/${encodeURIComponent(codigo)}`;
+}
+
+/** Onde o cliente pesquisa o código à mão, se o link não abrir. */
+export function ondePesquisar(transportadora: string): string {
+  const base = "no site Melhor Rastreio (www.melhorrastreio.com.br), colando o código exatamente como está";
+  return /azul/i.test(transportadora) ? `${base}, com o hífen` : base;
 }
 
 function moldura(conteudo: string, cidLogo?: string): string {
@@ -56,6 +66,7 @@ export function textoEnvio(d: DadosEnvio): string {
     `Seu pedido ${r.ref} já está a caminho. Postamos pela ${d.transportadora}.`,
     `Código de rastreio: ${d.codigo}`,
     `Acompanhe aqui: ${linkDeRastreio(d.codigo)}`,
+    `Se o link não abrir, pesquise ${ondePesquisar(d.transportadora)}.`,
     "",
     `Prazo estimado depois da postagem: ${r.entrega.prazoDias} dias úteis (${r.entrega.descricao}).`,
     "",
@@ -76,6 +87,7 @@ export function htmlEnvio(d: DadosEnvio, cidLogo?: string): string {
 <p style="margin:0 0 6px">Pedido <strong>${e(r.ref)}</strong>, postado pela <strong>${e(d.transportadora)}</strong>.</p>
 <p style="margin:0 0 18px">Código de rastreio: <strong style="font-family:monospace;font-size:16px">${e(d.codigo)}</strong></p>
 <p style="margin:0 0 22px"><a href="${link}" style="display:inline-block;background:#FFD72B;color:#201E1F;text-decoration:none;font-weight:bold;padding:12px 24px;border-radius:999px">Acompanhar a entrega</a></p>
+<p style="margin:0 0 18px;font-size:13px;color:#6b6460">Se o botão não abrir, pesquise ${e(ondePesquisar(d.transportadora))}.</p>
 <p style="margin:0 0 6px;color:#6b6460">Prazo estimado depois da postagem: ${r.entrega.prazoDias} dias úteis (${e(r.entrega.descricao)}).</p>
 <p style="margin:18px 0 0">Qualquer dúvida, é só responder este e-mail. Bora vestir o Maranhão!</p>`,
     cidLogo,

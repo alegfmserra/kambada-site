@@ -1,6 +1,6 @@
 /** Mensagens prontas de WhatsApp ao cliente e telefone no formato do wa.me (Fase A, 21/10/2026). */
 
-import { linkDeRastreio } from "../email/posVenda";
+import { linkDeRastreio, ondePesquisar } from "../email/posVenda";
 import type { RegistroPedido } from "./registro";
 
 export function mensagemDoWhatsApp(r: RegistroPedido, tipo: string): string {
@@ -8,7 +8,7 @@ export function mensagemDoWhatsApp(r: RegistroPedido, tipo: string): string {
   switch (tipo) {
     case "rastreio":
       return r.envio
-        ? `Oi, ${nome}! Aqui é da Kambada 💛 Seu pedido ${r.ref} foi postado pela ${r.envio.transportadora}. Código de rastreio: ${r.envio.codigo}. Acompanhe: ${linkDeRastreio(r.envio.codigo)}`
+        ? `Oi, ${nome}! Aqui é da Kambada 💛 Seu pedido ${r.ref} foi postado pela ${r.envio.transportadora}. Código de rastreio: ${r.envio.codigo}. Acompanhe: ${linkDeRastreio(r.envio.codigo)} (se não abrir, pesquise ${ondePesquisar(r.envio.transportadora)})`
         : `Oi, ${nome}! Aqui é da Kambada 💛 Seu pedido ${r.ref} está sendo preparado para envio.`;
     case "producao":
       return `Oi, ${nome}! Aqui é da Kambada 💛 Começamos a produzir o seu pedido ${r.ref} — cada peça é feita à mão no nosso ateliê. A partir de agora o pedido não pode mais ser cancelado. Avisamos quando estiver pronto!`;

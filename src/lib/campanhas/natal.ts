@@ -18,7 +18,7 @@ export const NATAL = {
   precos: "Mini R$ 40 · Grande R$ 55",
   botao: "Quero a minha",
   foto: "/fotos/produtos/16748690967.jpg",
-  href: "/loja/ecobags/ecobag-de-natal-kambada-edicao-limitada-16748690967?utm_source=popup&utm_medium=site&utm_campaign=ecobag-natal-2026",
+  href: "/loja/ecobags/ecobag-natalina-kambada-edicao-limitada-16748690967?utm_source=popup&utm_medium=site&utm_campaign=ecobag-natal-2026",
 } as const;
 
 export const natalNoAr = (hoje: string) => hoje >= NATAL.inicio && hoje <= NATAL.fim;

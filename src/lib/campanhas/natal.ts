@@ -1,6 +1,6 @@
 /**
  * Pop-up da Ecobag de Natal Kambada, edição limitada (pedido do Alexandre, 10/12/2026).
- * O texto é provisório: o Alexandre vai mandar o do Instagram, e o pop-up passa a usar o mesmo.
+ * O texto do pop-up é um trecho do texto do Instagram (10/12/2026); o texto inteiro está na descrição da peça no Bling.
  * O fim da janela é só uma data de segurança: o pop-up também some sozinho quando a peça esgota
  * (GET /api/campanha/ecobag-natal).
  *
@@ -12,9 +12,9 @@ export const NATAL = {
   idBling: 16748690967,
   inicio: "2026-12-10",
   fim: "2026-12-24",
-  titulo: "Ecobag de Natal Kambada",
+  titulo: "Ecobag Natalina",
   selo: "Edição limitada",
-  texto: "A estampa “maranhense que só” em vinho, com a tag do nosso caranguejinho de gorro de Papai Noel. Quando acabar, acabou.",
+  texto: "Cada quadrinho conta uma história do nosso Maranhão: o guará voltando pro ninho, o boi dançando debaixo das estrelas, o azulejo do casarão. Presenteie quem faz parte da tua história: Natal, pra gente, é voltar às raízes.",
   precos: "Mini R$ 40 · Grande R$ 55",
   botao: "Quero a minha",
   foto: "/fotos/produtos/16748690967.jpg",

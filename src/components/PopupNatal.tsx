@@ -150,7 +150,7 @@ export default function PopupNatal() {
               <Image src="/marca/kambada-logo-horizontal-amarelo.png" alt="Somos Kambada" width={160} height={48} className="mx-auto h-auto w-[34%] sm:mx-0 sm:w-[44%]" />
               <p className="w-fit self-center rounded-full bg-[#FFCC29] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#1d1e20] sm:self-start">{NATAL.selo}</p>
               <h2 id="natal-titulo" className="font-display text-[clamp(1.7rem,7vw,2.3rem)] font-extrabold leading-[1.02]">
-                Ecobag de <span className="text-[#FFCC29]">Natal</span> Kambada
+                Ecobag <span className="text-[#FFCC29]">Natalina</span>
               </h2>
               <p id="natal-texto" className="text-sm text-white/85">
                 {NATAL.texto}

@@ -802,6 +802,11 @@ export const FOTOS_PRODUTOS: Record<number, { largura: number; altura: number; v
     "largura": 900,
     "altura": 1200,
     "v": "6100636b"
+  },
+  "16748690967": {
+    "largura": 800,
+    "altura": 1200,
+    "v": "2c7469a8"
   }
 };
 
@@ -1879,6 +1884,20 @@ export const GALERIA_PRODUTOS: Record<number, { n: number; largura: number; altu
       "largura": 900,
       "altura": 1200,
       "v": "9c1f24ae"
+    }
+  ],
+  "16748690967": [
+    {
+      "n": 1,
+      "largura": 800,
+      "altura": 1200,
+      "v": "96a04325"
+    },
+    {
+      "n": 2,
+      "largura": 800,
+      "altura": 1200,
+      "v": "4485a138"
     }
   ]
 };

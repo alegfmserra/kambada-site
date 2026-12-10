@@ -23,6 +23,7 @@ import {
   precoExibido,
   type Produto,
 } from "@/lib/catalogo";
+import { ehEdicaoLimitada, ROTULO_EDICAO_LIMITADA } from "@/lib/loja/edicaoLimitada";
 import { ehEstampadaSobPedido, ehPintadaAMao, TEXTO_POSTAGEM, textoDeProducao } from "@/lib/loja/prazos";
 import { freteConfigurado } from "@/lib/frete/melhorEnvio";
 import { FRETE_GRATIS_A_PARTIR_DE } from "@/lib/frete/regras";
@@ -278,6 +279,9 @@ export default async function PaginaProduto({ params }: Props) {
             />
 
             <div className="flex flex-col">
+              {ehEdicaoLimitada(produto.nome) && (
+                <p className="mb-3 w-fit rounded-full bg-kambada-grafite px-3 py-1 text-xs font-bold uppercase tracking-wider text-kambada-amarelo">{ROTULO_EDICAO_LIMITADA}</p>
+              )}
               <h1 className="font-display text-3xl leading-tight font-extrabold text-balance sm:text-4xl">
                 {produto.nome}
               </h1>

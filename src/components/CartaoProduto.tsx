@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Produto } from "@/lib/catalogo";
 import { disponibilidade, precoExibido } from "@/lib/catalogo";
 import { fotoDoProduto } from "@/lib/fotoDoProduto";
+import { ehEdicaoLimitada, ROTULO_EDICAO_LIMITADA } from "@/lib/loja/edicaoLimitada";
 import { eixosDasOpcoes } from "@/lib/loja/seletorDuplo";
 
 /** Até quantas opções o cartão mostra como quadrinhos; acima disso, só o resumo. */
@@ -59,6 +60,9 @@ export default function CartaoProduto({ produto, compacto = false }: { produto: 
             sizes="(min-width: 1024px) 22rem, (min-width: 640px) 45vw, 90vw"
             className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
+          {ehEdicaoLimitada(produto.nome) && (
+            <span className="absolute left-2 top-2 rounded-full bg-kambada-grafite px-3 py-1 text-xs font-bold uppercase tracking-wider text-kambada-amarelo">{ROTULO_EDICAO_LIMITADA}</span>
+          )}
         </div>
       ) : (
         // Peça ainda sem foto no acervo: espaço honesto, não imagem genérica.

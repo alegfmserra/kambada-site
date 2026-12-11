@@ -15,6 +15,7 @@
  * `/api/saude` expõe só ok/não-ok (200/503) para um monitor externo.
  */
 
+import { QUEDA_PASSAGEIRA, avisarSeFalhaSeguida } from "./falhasSeguidas";
 import { precosForaDaRegra } from "../bling/conferirPrecosVariacoes";
 import { lerTokens, renovarSeVencerEm } from "../bling/tokens";
 import { conferirEmail, emailConfigurado } from "../email/enviar";
@@ -220,7 +221,10 @@ export async function rotinaDeManutencao(
   }
 
   if (!s.bling.ok) alertas.bling = await alertar("bling", "Bling desconectado", `${s.bling.detalhe}\n\nSem o Bling, o checkout não cria pedido. Reautorizar: ${url}/api/bling/autorizar`);
-  if (!s.melhorEnvio.ok) alertas.melhorEnvio = await alertar("melhor-envio", "Melhor Envio fora", `${s.melhorEnvio.detalhe}.\n\nEnquanto durar, o carrinho só oferece a retirada no ateliê.`);
+  // Quedas passageiras (sem resposta, 5xx, conexão fechada) só avisam na 2ª rodada seguida (10/12/2026).
+  const avisarMelhorEnvio = await avisarSeFalhaSeguida("melhor-envio", s.melhorEnvio.ok, s.melhorEnvio.detalhe, QUEDA_PASSAGEIRA);
+  const avisarEmail = await avisarSeFalhaSeguida("smtp", s.email.ok, s.email.detalhe, QUEDA_PASSAGEIRA);
+  if (avisarMelhorEnvio) alertas.melhorEnvio = await alertar("melhor-envio", "Melhor Envio fora", `${s.melhorEnvio.detalhe}.\n\nEnquanto durar, o carrinho só oferece a retirada no ateliê.`);
   // Carteira do Melhor Envio: as etiquetas saem do saldo pré-carregado.
   if (s.melhorEnvio.ok) {
     try {
@@ -240,7 +244,7 @@ Carregar: melhorenvio.com.br → Carteira → Adicionar saldo (Pix cai na hora).
     }
   }
   if (!s.mercadoPago.ok) alertas.mercadoPago = await alertar("mercado-pago", "Mercado Pago com credencial inválida", `${s.mercadoPago.detalhe}\n\nSem ele, ninguém consegue pagar.`);
-  if (!s.email.ok) alertas.email = await alertar("smtp", "E-mail da loja não autentica", s.email.detalhe);
+  if (avisarEmail) alertas.email = await alertar("smtp", "E-mail da loja não autentica", s.email.detalhe);
   if (!s.pedidosComFalha.ok && s.pedidosComFalha.refs.length) {
     alertas.pedidos = await alertar(
       "pedidos-falha",

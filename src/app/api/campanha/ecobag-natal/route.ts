@@ -12,7 +12,9 @@ export const dynamic = "force-dynamic";
  */
 export async function GET() {
   try {
-    const catalogo = await buscarCatalogo();
+    // Catálogo lento não pode segurar o pop-up: passou de 2 s, responde que está disponível.
+    const catalogo = await Promise.race([buscarCatalogo(), new Promise<null>((r) => setTimeout(() => r(null), 2000))]);
+    if (!catalogo) return NextResponse.json({ ok: true, disponivel: true }, { headers: { "Cache-Control": "no-store" } });
     const peca = catalogo.produtos.find((p) => p.idBling === NATAL.idBling);
     const disponivel = peca ? disponibilidade(peca).disponivel : true;
     return NextResponse.json({ ok: true, disponivel }, { headers: { "Cache-Control": "no-store" } });

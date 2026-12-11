@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { GATILHO, fracaoRolada, hojeSaoLuis, podeAparecerEm } from "@/lib/campanhas/black";
-import { NATAL, ecobagDeNatalDisponivel, natalNoAr } from "@/lib/campanhas/natal";
+import { fracaoRolada, hojeSaoLuis, podeAparecerEm } from "@/lib/campanhas/black";
+import { GATILHO_NATAL as GATILHO, NATAL, ecobagDeNatalDisponivel, natalNoAr } from "@/lib/campanhas/natal";
 import { evento } from "@/lib/analytics/eventos";
 
 const CHAVE = "kambada-natal-2026";

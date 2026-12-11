@@ -24,7 +24,11 @@ import { chaveDoNome } from "./procura";
  * na lista e à venda entra primeiro, na ordem escrita; o resto é completado
  * pela regra automática.
  */
-export const DESTAQUES_DA_HOME: string[] = [];
+/**
+ * Lançamento no topo da vitrine (Alexandre, 10/12/2026): a Ecobag Natalina, edição limitada.
+ * Se a peça esgotar ou for tirada, ela sai sozinha da lista (só entra peça à venda).
+ */
+export const DESTAQUES_DA_HOME: string[] = ["ecobag-natalina-kambada-edicao-limitada-16748690967"];
 
 export const MAXIMO_DE_DESTAQUES = 6;
 /** Quantas peças da mesma categoria a procura pode pôr na vitrine. */

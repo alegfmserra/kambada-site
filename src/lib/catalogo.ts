@@ -20,7 +20,7 @@
 
 import type { Foto } from "./fotos";
 import { FOTOS } from "./fotos";
-import { prazoDeProducao } from "./loja/prazos";
+import { formatarPrazo, prazoDeProducao } from "./loja/prazos";
 
 export type Categoria = {
   slug: string;
@@ -627,7 +627,7 @@ export function disponibilidade(produto: Produto): {
 } {
   if (produto.sobEncomenda) {
     const p = prazoDeProducao(produto);
-    return { texto: `Feita por encomenda · ${p.min} a ${p.max} dias`, disponivel: true };
+    return { texto: `Feita por encomenda · ${formatarPrazo(p)}`, disponivel: true };
   }
   if (produto.estoqueLivre) return { texto: "Disponível", disponivel: true };
   if (produto.quantidade <= 0) return { texto: produto.emBreve ? "Em breve" : "Esgotado", disponivel: false };

@@ -803,6 +803,16 @@ export const FOTOS_PRODUTOS: Record<number, { largura: number; altura: number; v
     "altura": 1200,
     "v": "6100636b"
   },
+  "16751272020": {
+    "largura": 960,
+    "altura": 1200,
+    "v": "07a4a358"
+  },
+  "16751272602": {
+    "largura": 960,
+    "altura": 1200,
+    "v": "7368ddc2"
+  },
   "16748690967": {
     "largura": 800,
     "altura": 1200,
@@ -1908,6 +1918,32 @@ export const GALERIA_PRODUTOS: Record<number, { n: number; largura: number; altu
       "largura": 959,
       "altura": 1200,
       "v": "fc8e1e32"
+    }
+  ],
+  "16751272020": [
+    {
+      "n": 1,
+      "largura": 960,
+      "altura": 1200,
+      "v": "f6fce2ab"
+    },
+    {
+      "n": 2,
+      "largura": 960,
+      "altura": 1200,
+      "v": "80af1ced"
+    },
+    {
+      "n": 3,
+      "largura": 960,
+      "altura": 1200,
+      "v": "ce52b2ba"
+    },
+    {
+      "n": 4,
+      "largura": 960,
+      "altura": 1200,
+      "v": "6b12d841"
     }
   ],
   "16748690967": [

@@ -18,12 +18,20 @@ describe("lançamento em breve", () => {
     expect(disponibilidade(peca({ emBreve: true, quantidade: 9 })).disponivel).toBe(true);
   });
 
-  it("a Camisa Caranguejinho saiu da lista: virou pré-venda estampada sob pedido, de 1 a 2 dias", () => {
+  it("a Camisa Caranguejinho saiu da lista: virou estampada em DTF sob pedido, pronta em 2 dias", () => {
     expect(PRODUTOS_EM_BREVE.has(16741262067)).toBe(false);
     const nome = "Camisa Caranguejinho Maranhense que só";
     expect(ehSobEncomenda("camisas", nome)).toBe(true);
     expect(ehSobEncomenda("camisas", "Camisa Tradição")).toBe(false);
-    expect(prazoDeProducao({ nome })).toEqual({ min: 1, max: 2 });
-    expect(disponibilidade(peca({ nome, sobEncomenda: true }))).toEqual({ texto: "Feita por encomenda · 1 a 2 dias", disponivel: true });
+    expect(prazoDeProducao({ nome })).toEqual({ min: 2, max: 2 });
+    expect(disponibilidade(peca({ nome, sobEncomenda: true }))).toEqual({ texto: "Feita por encomenda · 2 dias", disponivel: true });
+  });
+
+  it("Eco da Ilha e Tudim no Peito (15/12/2026) também são estampadas sob pedido", () => {
+    for (const nome of ["Camisa Eco da Ilha", "Camisa Tudim no Peito"]) {
+      expect(ehSobEncomenda("camisas", nome)).toBe(true);
+      expect(prazoDeProducao({ nome })).toEqual({ min: 2, max: 2 });
+    }
+    expect(ehSobEncomenda("camisas", "Camisa Alusiva São Luís")).toBe(false);
   });
 });

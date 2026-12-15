@@ -20,11 +20,21 @@ const ehPlaca = (nome: string) => /^(placa|mandala)/i.test(nome.trim());
  * Camisa estampada sob pedido em DTF (26/11/2026, Alexandre): há camisas lisas em
  * estoque e a estampa é aplicada quando o pedido entra, em 1 a 2 dias. É assim
  * que o lançamento vende antes de haver peça pronta contada no Bling.
+ *
+ * 15/12/2026 (Alexandre): a camisa fica pronta em 2 dias, e a regra passa a valer
+ * também para as estampas novas Eco da Ilha e Tudim no Peito.
  */
-export const PRODUCAO_ESTAMPA_SOB_PEDIDO = { min: 1, max: 2 } as const;
+export const PRODUCAO_ESTAMPA_SOB_PEDIDO = { min: 2, max: 2 } as const;
+
+const ESTAMPADAS_SOB_PEDIDO = /^camisa (caranguejinho|eco da ilha|tudim no peito)\b/i;
 
 export function ehEstampadaSobPedido(nome: string): boolean {
-  return /^camisa caranguejinho\b/i.test(nome.trim());
+  return ESTAMPADAS_SOB_PEDIDO.test(nome.trim());
+}
+
+/** "2 dias" quando o prazo é fixo; "3 a 7 dias" quando é uma faixa. */
+export function formatarPrazo(p: { min: number; max: number }): string {
+  return p.min === p.max ? `${p.max} ${p.max === 1 ? "dia" : "dias"}` : `${p.min} a ${p.max} dias`;
 }
 
 export function prazoDeProducao(produto: { nome: string }): { min: number; max: number } {
@@ -35,7 +45,7 @@ export function prazoDeProducao(produto: { nome: string }): { min: number; max: 
 export function textoDeProducao(produto: { nome: string }): string {
   const p = prazoDeProducao(produto);
   if (ehEstampadaSobPedido(produto.nome)) {
-    return `Lançamento em pré-venda: a estampa é aplicada na sua camisa quando o pedido entra, em ${p.min} a ${p.max} dias, antes da postagem.`;
+    return `Estampada em DTF sob pedido: a estampa é aplicada na sua camisa quando o pedido entra, e ela fica pronta em ${formatarPrazo(p)}, antes da postagem.`;
   }
   return `Pintada à mão: a produção leva de ${p.min} a ${p.max} dias antes da postagem, e cada peça varia um pouco da foto.`;
 }

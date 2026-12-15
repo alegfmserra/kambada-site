@@ -1884,6 +1884,30 @@ export const GALERIA_PRODUTOS: Record<number, { n: number; largura: number; altu
       "largura": 900,
       "altura": 1200,
       "v": "9c1f24ae"
+    },
+    {
+      "n": 6,
+      "largura": 960,
+      "altura": 1200,
+      "v": "e1d32683"
+    },
+    {
+      "n": 7,
+      "largura": 960,
+      "altura": 1200,
+      "v": "99395c8e"
+    },
+    {
+      "n": 8,
+      "largura": 960,
+      "altura": 1200,
+      "v": "d6dcd377"
+    },
+    {
+      "n": 9,
+      "largura": 959,
+      "altura": 1200,
+      "v": "fc8e1e32"
     }
   ],
   "16748690967": [

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Opcao } from "../catalogo";
-import { acharOpcao, eixoMudaPreco, eixosDasOpcoes, escolher, opcaoParaFoto, precoDoValor, rotuloDoValor, valorExiste } from "./seletorDuplo";
+import { acharOpcao, eixoMudaPreco, eixosDasOpcoes, escolher, opcaoParaFoto, pluralDoEixo, precoDoValor, rotuloDoValor, valorExiste } from "./seletorDuplo";
 
 const op = (id: number, estampa: string, suporte: string, preco: number): Opcao => ({
   rotulo: `${estampa} · ${suporte}`,
@@ -62,5 +62,16 @@ describe("seletor Estampa × Suporte", () => {
     expect(rotuloDoValor("suporte", "Com")).toBe("Com suporte");
     expect(rotuloDoValor("suporte", "Com suporte")).toBe("Com suporte");
     expect(rotuloDoValor("estampa", "Com")).toBe("Com");
+  });
+});
+
+describe("pluralDoEixo", () => {
+  it("faz o plural certo no resumo da vitrine", () => {
+    expect(pluralDoEixo("cor")).toBe("cores");
+    expect(pluralDoEixo("tamanho")).toBe("tamanhos");
+    expect(pluralDoEixo("estampa")).toBe("estampas");
+    expect(pluralDoEixo("suporte")).toBe("suportes");
+    expect(pluralDoEixo("modelagem")).toBe("modelagens");
+    expect(pluralDoEixo("material")).toBe("materiais");
   });
 });

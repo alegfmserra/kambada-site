@@ -101,3 +101,16 @@ export function rotuloDoValor(chave: string, valor: string): string {
   if (chave === "suporte" && /^leque bordado$/i.test(valor.trim())) return "Folhas";
   return chave === "suporte" && /^(com|sem)$/i.test(valor.trim()) ? `${valor.trim()} suporte` : valor;
 }
+
+/**
+ * Plural do nome do eixo para o resumo da vitrine ("2 cores", "4 tamanhos").
+ * Regras do português para os finais que aparecem nos atributos do Bling.
+ */
+export function pluralDoEixo(palavra: string): string {
+  if (/[aeiouáéíóúâêôãõ]$/i.test(palavra)) return `${palavra}s`;
+  if (/[rz]$/i.test(palavra)) return `${palavra}es`;
+  if (/m$/i.test(palavra)) return `${palavra.slice(0, -1)}ns`;
+  if (/[aeou]l$/i.test(palavra)) return `${palavra.slice(0, -1)}is`;
+  if (/s$/i.test(palavra)) return palavra;
+  return `${palavra}s`;
+}

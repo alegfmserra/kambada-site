@@ -4,7 +4,7 @@ import type { Produto } from "@/lib/catalogo";
 import { disponibilidade, precoExibido } from "@/lib/catalogo";
 import { fotoDoProduto } from "@/lib/fotoDoProduto";
 import { ehEdicaoLimitada, ROTULO_EDICAO_LIMITADA } from "@/lib/loja/edicaoLimitada";
-import { eixosDasOpcoes } from "@/lib/loja/seletorDuplo";
+import { eixosDasOpcoes, pluralDoEixo } from "@/lib/loja/seletorDuplo";
 
 /** Até quantas opções o cartão mostra como quadrinhos; acima disso, só o resumo. */
 const MAXIMO_DE_QUADRINHOS = 6;
@@ -20,7 +20,7 @@ function ResumoDasOpcoes({ produto }: { produto: Produto }) {
   if (eixos) {
     return (
       <p className="mt-2 flex-1 text-sm text-texto-suave">
-        {eixos.map((e) => `${e.valores.length} ${e.valores.length === 1 ? e.chave : `${e.chave}s`}`).join(" · ")}
+        {eixos.map((e) => `${e.valores.length} ${e.valores.length === 1 ? e.chave : pluralDoEixo(e.chave)}`).join(" · ")}
       </p>
     );
   }

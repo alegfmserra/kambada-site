@@ -13,6 +13,19 @@ import {
   valorDoCookie,
 } from "@/lib/admin/sessao";
 import { moderarAvaliacao } from "@/lib/avaliacoes/avaliacoes";
+import { precoExibido } from "@/lib/catalogo";
+import { emailConfigurado, emailDaLoja } from "@/lib/email/enviar";
+import { fotoDoProduto } from "@/lib/fotoDoProduto";
+import {
+  campanhaAberta,
+  lerEstado as lerEstadoNovidades,
+  MAXIMO_DE_PECAS,
+  pecaParaEmail,
+  recebeNovidades,
+  salvarEstado as salvarEstadoNovidades,
+} from "@/lib/novidades/novidades";
+import { listarContas } from "@/lib/play/contas";
+import { enviarNovidades } from "@/lib/play/emails";
 import { processarPagamento } from "@/lib/checkout/processar";
 import { urlPublica } from "@/lib/checkout/posVenda";
 import { FORMATO_RASTREIO, normalizarRastreio, TRANSPORTADORAS } from "@/lib/email/posVenda";
@@ -357,4 +370,90 @@ export async function moderarAvaliacaoDoPainel(formulario: FormData): Promise<vo
   await moderarAvaliacao(String(formulario.get("id") ?? ""), decisao);
   revalidatePath("/admin/avaliacoes");
   revalidatePath("/loja/[categoria]/[produto]", "page");
+}
+
+// ---------------------------------------------------------------------------
+// Novidades por e-mail (16/12/2026): teste, disparo e "marcar como antigas".
+// ---------------------------------------------------------------------------
+
+async function exigirSessaoNovidades(): Promise<void> {
+  if (!sessaoValida((await cookies()).get(COOKIE_ADMIN)?.value)) redirect("/admin/novidades");
+}
+
+function idsDoFormulario(formulario: FormData): number[] {
+  return [...new Set(formulario.getAll("peca").map(Number).filter((n) => Number.isSafeInteger(n) && n > 0))];
+}
+
+async function pecasDoEnvio(ids: number[], base: string) {
+  const { produtos } = await buscarCatalogo();
+  const porId = new Map(produtos.filter((p) => p.idBling).map((p) => [p.idBling as number, p]));
+  return ids
+    .map((id) => porId.get(id))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p))
+    .map((p) => pecaParaEmail(p, base, precoExibido(p), fotoDoProduto(p)?.src));
+}
+
+const voltarNovidades = (aviso: string): never => redirect(`/admin/novidades?aviso=${encodeURIComponent(aviso)}`);
+
+export async function testarNovidades(formulario: FormData): Promise<void> {
+  await exigirSessaoNovidades();
+  const ids = idsDoFormulario(formulario).slice(0, MAXIMO_DE_PECAS);
+  if (!ids.length) voltarNovidades("Marque ao menos uma peça.");
+  if (!emailConfigurado()) voltarNovidades("O e-mail do site está desligado (EMAIL_SMTP_USUARIO/EMAIL_SMTP_SENHA).");
+  const base = urlPublica();
+  const pecas = await pecasDoEnvio(ids, base);
+  const destino = emailDaLoja();
+  const ok = await enviarNovidades(base, { email: destino, nome: "Kambada" }, pecas, { teste: true }).catch(() => false);
+  voltarNovidades(ok ? `Teste enviado para ${destino}. Confira antes de disparar.` : "O teste não saiu: confira o e-mail do site.");
+}
+
+export async function marcarNovidadesComoAntigas(formulario: FormData): Promise<void> {
+  await exigirSessaoNovidades();
+  const ids = idsDoFormulario(formulario);
+  if (!ids.length) voltarNovidades("Marque as peças que não são novidade.");
+  const estado = await lerEstadoNovidades();
+  estado.anunciados = [...new Set([...estado.anunciados, ...ids])];
+  await salvarEstadoNovidades(estado);
+  voltarNovidades(`${ids.length} ${ids.length === 1 ? "peça saiu" : "peças saíram"} da lista de novidades, sem e-mail.`);
+}
+
+/**
+ * Dispara para quem aceitou novidades. Com uma campanha pela metade (caiu no
+ * meio), continua ela — as peças marcadas agora são ignoradas — sem repetir
+ * ninguém: grava cada envio antes de seguir para o próximo.
+ */
+export async function dispararNovidades(formulario: FormData): Promise<void> {
+  await exigirSessaoNovidades();
+  if (formulario.get("confirmo") !== "on") voltarNovidades("Marque “Confirmo o envio” para disparar.");
+  if (!emailConfigurado()) voltarNovidades("O e-mail do site está desligado (EMAIL_SMTP_USUARIO/EMAIL_SMTP_SENHA).");
+  const estado = await lerEstadoNovidades();
+  let campanha = campanhaAberta(estado);
+  if (!campanha) {
+    const ids = idsDoFormulario(formulario).slice(0, MAXIMO_DE_PECAS);
+    if (!ids.length) voltarNovidades("Marque ao menos uma peça.");
+    campanha = { id: new Date().toISOString(), criadaEm: new Date().toISOString(), produtos: ids, enviadosPara: [], falhas: 0 };
+    estado.campanhas.push(campanha);
+    await salvarEstadoNovidades(estado);
+  }
+  const base = urlPublica();
+  const pecas = await pecasDoEnvio(campanha.produtos, base);
+  if (!pecas.length) voltarNovidades("As peças desta campanha não estão mais no catálogo.");
+  const ja = new Set(campanha.enviadosPara);
+  const fila = (await listarContas()).filter((c) => recebeNovidades(c) && !ja.has(c.id));
+  let enviados = 0;
+  for (const conta of fila) {
+    const ok = await enviarNovidades(base, { conta, email: conta.email, nome: conta.nome }, pecas).catch(() => false);
+    // Marca mesmo na falha: repetir o disparo não pode virar e-mail em dobro para quem recebeu.
+    campanha.enviadosPara.push(conta.id);
+    if (ok) enviados += 1;
+    else campanha.falhas += 1;
+    await salvarEstadoNovidades(estado);
+    await new Promise((r) => setTimeout(r, 400)); // folga para o SMTP não barrar como spam
+  }
+  campanha.concluidaEm = new Date().toISOString();
+  estado.anunciados = [...new Set([...estado.anunciados, ...campanha.produtos])];
+  await salvarEstadoNovidades(estado);
+  voltarNovidades(
+    `Novidades enviadas para ${enviados} ${enviados === 1 ? "cliente" : "clientes"}${campanha.falhas ? ` (${campanha.falhas} falharam)` : ""}.`,
+  );
 }

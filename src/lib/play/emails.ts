@@ -11,11 +11,11 @@ import { tokenDeEmail, type Conta } from "./contas";
  * devolve o link — assim dá para testar o fluxo sem caixa de e-mail.
  */
 
-function moldura(titulo: string, corpoHtml: string, rodape: string): string {
+function moldura(titulo: string, corpoHtml: string, rodape: string, marca = "Kambada Play"): string {
   return `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#f3eee4;font-family:Arial,Helvetica,sans-serif;color:#1d1e20">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">
-<tr><td style="background:#1d1e20;padding:20px 24px;color:#ffcc29;font-size:20px;font-weight:bold">Kambada Play</td></tr>
+<tr><td style="background:#1d1e20;padding:20px 24px;color:#ffcc29;font-size:20px;font-weight:bold">${escaparHtml(marca)}</td></tr>
 <tr><td style="padding:24px"><h1 style="margin:0 0 12px;font-size:22px">${escaparHtml(titulo)}</h1>${corpoHtml}</td></tr>
 <tr><td style="padding:16px 24px;background:#f3eee4;font-size:12px;color:#5e6266">${rodape}</td></tr>
 </table></td></tr></table></body></html>`;
@@ -204,6 +204,58 @@ export async function enviarCupom(
       `Éguas, ${conta.nome}! Você ficou em ${premio.posicao}º lugar`,
       `<p>Você está no top 3 do ranking da semana no Kambada Play e ganhou <strong>${premio.percentual}%</strong> nas peças da loja.</p><p style="font-size:28px;font-weight:bold;letter-spacing:3px;background:#1d1e20;color:#ffcc29;display:inline-block;padding:10px 18px;border-radius:8px">${escaparHtml(premio.codigo)}</p><p style="font-size:13px;color:#5e6266">Vale até ${validade}, para uma compra. O frete não tem desconto.</p>${botao("Usar na loja", `${base}/loja`)}`,
       rodapePadrao(base, conta),
+    ),
+  });
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// Novidades (16/12/2026): modelos novos da loja, disparados pela área de controle
+// (/admin/novidades). Mesma regra de quem recebe do aniversário; `teste` manda com
+// "[TESTE]" no assunto para a caixa da loja, para conferir antes do disparo.
+// ---------------------------------------------------------------------------
+
+export type PecaNovidade = { nome: string; preco: string; link: string; foto?: string; descricao?: string };
+
+export function assuntoNovidades(pecas: PecaNovidade[]): string {
+  return pecas.length === 1 ? `Chegou na Kambada: ${pecas[0].nome}` : `Chegaram ${pecas.length} modelos novos na Kambada`;
+}
+
+export async function enviarNovidades(
+  base: string,
+  destino: { conta?: Conta; email: string; nome: string },
+  pecas: PecaNovidade[],
+  opcoes: { teste?: boolean } = {},
+): Promise<boolean> {
+  if (!emailConfigurado() || !pecas.length) return false;
+  if (!opcoes.teste && !(destino.conta && podeReceber(destino.conta, {}))) return false;
+  const nome = destino.nome.trim().split(/\s+/)[0] || destino.nome;
+  const prefixo = opcoes.teste ? "[TESTE] " : "";
+  const utm = (link: string) => `${link}${link.includes("?") ? "&" : "?"}utm_source=email&utm_medium=email&utm_campaign=novidades`;
+  const cartoes = pecas
+    .map(
+      (p) =>
+        `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 20px;border:1px solid #eadfcb;border-radius:12px;overflow:hidden"><tr><td>${
+          p.foto ? `<a href="${utm(p.link)}"><img src="${p.foto}" alt="${escaparHtml(p.nome)}" width="510" style="display:block;width:100%;height:auto;border:0"></a>` : ""
+        }</td></tr><tr><td style="padding:14px 16px"><p style="margin:0;font-size:17px;font-weight:bold">${escaparHtml(p.nome)}</p>${
+          p.descricao ? `<p style="margin:6px 0 0;font-size:14px;color:#5e6266">${escaparHtml(p.descricao)}</p>` : ""
+        }<p style="margin:8px 0 12px;font-size:16px;font-weight:bold">${escaparHtml(p.preco)}</p><a href="${utm(p.link)}" style="display:inline-block;background:#ffcc29;color:#1d1e20;text-decoration:none;font-weight:bold;padding:10px 20px;border-radius:999px">Ver na loja</a></td></tr></table>`,
+    )
+    .join("");
+  const rodape = destino.conta
+    ? rodapePadrao(base, destino.conta)
+    : "E-mail de teste: só a caixa da loja recebeu. Somos Kambada LTDA · São Luís – MA.";
+  await enviarEmail({
+    remetente: "Kambada",
+    ...(destino.conta ? { descadastro: linkDescadastro(base, destino.conta) } : {}),
+    para: destino.email,
+    assunto: `${prefixo}${assuntoNovidades(pecas)}`,
+    texto: `Éguas, ${nome}! Tem novidade na Kambada:\n\n${pecas.map((p) => `${p.nome} — ${p.preco}\n${utm(p.link)}`).join("\n\n")}\n\nToda a loja: ${utm(`${base}/loja`)}\n\nPague com Pix ou cartão, sem precisar de conta no Mercado Pago.`,
+    html: moldura(
+      `Éguas, ${nome}! Tem novidade na Kambada`,
+      `<p>${pecas.length === 1 ? "Acabou de chegar uma peça nova na loja" : "Acabaram de chegar peças novas na loja"}, feita${pecas.length === 1 ? "" : "s"} com a cultura do Maranhão no peito. Dá uma olhada:</p>${cartoes}${botao("Ver toda a loja", utm(`${base}/loja`))}<p style="font-size:13px;color:#5e6266">Pague com Pix ou cartão em até 3x, sem precisar ter conta no Mercado Pago. Entregamos em todo o Brasil.</p>`,
+      rodape,
+      "Kambada",
     ),
   });
   return true;

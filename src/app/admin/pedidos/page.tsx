@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { cookies } from "next/headers";
 import FormularioLogin from "@/components/admin/FormularioLogin";
 import { adminConfigurado, COOKIE_ADMIN, sessaoValida } from "@/lib/admin/sessao";
@@ -76,19 +77,28 @@ function Selo({ nome, etapa, desligada }: { nome: string; etapa?: Etapa; desliga
   );
 }
 
-async function comSituacao(registros: RegistroPedido[]) {
-  // Situação ao vivo no Bling para os 30 mais recentes (limite de 3 req/s do Bling).
-  return Promise.all(
-    registros.map(async (r, i) => {
-      if (i >= 30) return { r, situacao: "—" };
-      try {
-        return { r, situacao: (await situacaoNoBling(r.bling.idPedido)).situacao };
-      } catch {
-        return { r, situacao: "Bling indisponível" };
-      }
-    }),
+/**
+ * Situação ao vivo no Bling (só os 30 mais recentes da aba: limite de 3 req/s).
+ *
+ * Fica em Suspense (Alexandre, 16/12/2026: "entrar no painel demora uma vida"):
+ * antes a página esperava as 30 consultas em fila (~350 ms cada, mais de 10 s)
+ * e o catálogo antes de mostrar qualquer coisa. Agora os pedidos aparecem na
+ * hora, lidos do registro do site, e a situação do Bling chega em seguida.
+ */
+async function SituacaoBling({ idPedido }: { idPedido: number }) {
+  const situacao = await situacaoNoBling(idPedido).then(
+    (s) => s.situacao,
+    () => "Bling indisponível",
   );
+  return <>{situacao}</>;
 }
+
+/** Troca de peça depende do catálogo do Bling: sem ele ainda, o bloco aparece sem a troca. */
+async function BlocoProblemaETrocaComCatalogo({ r, variacoes }: { r: RegistroPedido; variacoes: Promise<Variacoes> }) {
+  return <BlocoProblemaETroca r={r} variacoes={await variacoes} />;
+}
+
+const SEM_VARIACOES: Variacoes = new Map();
 
 /** Produção, entrega/retirada e cancelamento — o pós-venda de um pedido ativo. */
 function AcoesDoPedido({ r }: { r: RegistroPedido }) {
@@ -575,10 +585,11 @@ export default async function PaginaAdminPedidos({
   }
 
   const todos = await listarRegistros(200);
-  const variacoes = await variacoesParaTroca(todos);
+  // Sem await: o catálogo carrega enquanto a página já aparece (ver SituacaoBling).
+  const variacoes = variacoesParaTroca(todos);
   const contagem = Object.fromEntries(FILTROS.map((f) => [f.id, todos.filter(f.casa).length]));
   const doFiltro = todos.filter((FILTROS.find((f) => f.id === filtro) ?? FILTROS[0]).casa);
-  const linhas = await comSituacao(doFiltro);
+  const linhas = doFiltro.map((r, i) => ({ r, consultarBling: i < 30 }));
   const total = todos.filter((r) => !cancelado(r)).reduce((s, r) => s + r.total, 0);
   const emailLigado = emailConfigurado();
   const notaLigada = process.env.BLING_EMITIR_NFE === "1";
@@ -632,7 +643,7 @@ export default async function PaginaAdminPedidos({
         <p className="mt-10 text-texto-suave">Nenhum pedido nesta aba.</p>
       ) : (
         <ul className="mt-8 space-y-4">
-          {linhas.map(({ r, situacao }) => {
+          {linhas.map(({ r, consultarBling }) => {
             const pendente =
               !r.estoque?.feitoEm ||
               (emailLigado && (!r.email?.feitoEm || !r.emailLoja?.feitoEm)) ||
@@ -649,7 +660,16 @@ export default async function PaginaAdminPedidos({
                   </div>
                   <div className="text-right">
                     <p className="font-display text-xl font-bold">{formatarReais(r.total)}</p>
-                    <p className="text-sm font-semibold">Bling: {situacao}</p>
+                    <p className="text-sm font-semibold">
+                      Bling:{" "}
+                      {consultarBling ? (
+                        <Suspense fallback={<span className="font-normal text-texto-tenue">consultando…</span>}>
+                          <SituacaoBling idPedido={r.bling.idPedido} />
+                        </Suspense>
+                      ) : (
+                        "—"
+                      )}
+                    </p>
                   </div>
                 </div>
 
@@ -728,7 +748,11 @@ export default async function PaginaAdminPedidos({
                 </div>
 
                 {!cancelado(r) && <AcoesDoPedido r={r} />}
-                {!cancelado(r) && <BlocoProblemaETroca r={r} variacoes={variacoes} />}
+                {!cancelado(r) && (
+                  <Suspense fallback={<BlocoProblemaETroca r={r} variacoes={SEM_VARIACOES} />}>
+                    <BlocoProblemaETrocaComCatalogo r={r} variacoes={variacoes} />
+                  </Suspense>
+                )}
 
                 {!r.entrega.retirada && !r.entrega.local && !cancelado(r) && !r.conclusao && <BlocoEtiqueta r={r} />}
 

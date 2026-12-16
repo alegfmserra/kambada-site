@@ -799,9 +799,9 @@ export const FOTOS_PRODUTOS: Record<number, { largura: number; altura: number; v
     "v": "72f32e97"
   },
   "16741262067": {
-    "largura": 900,
+    "largura": 960,
     "altura": 1200,
-    "v": "6100636b"
+    "v": "e1d32683"
   },
   "16751272020": {
     "largura": 960,

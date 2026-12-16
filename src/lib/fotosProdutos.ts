@@ -806,12 +806,12 @@ export const FOTOS_PRODUTOS: Record<number, { largura: number; altura: number; v
   "16751272020": {
     "largura": 960,
     "altura": 1200,
-    "v": "07a4a358"
+    "v": "ba87e19c"
   },
   "16751272602": {
     "largura": 960,
     "altura": 1200,
-    "v": "7368ddc2"
+    "v": "5a265b84"
   },
   "16748690967": {
     "largura": 800,
@@ -1925,25 +1925,63 @@ export const GALERIA_PRODUTOS: Record<number, { n: number; largura: number; altu
       "n": 1,
       "largura": 960,
       "altura": 1200,
-      "v": "f6fce2ab"
+      "v": "ce52b2ba"
     },
     {
       "n": 2,
       "largura": 960,
       "altura": 1200,
-      "v": "80af1ced"
+      "v": "6b12d841"
     },
     {
       "n": 3,
       "largura": 960,
       "altura": 1200,
-      "v": "ce52b2ba"
+      "v": "07a4a358"
     },
     {
       "n": 4,
       "largura": 960,
       "altura": 1200,
-      "v": "6b12d841"
+      "v": "f6fce2ab"
+    },
+    {
+      "n": 5,
+      "largura": 960,
+      "altura": 1200,
+      "v": "80af1ced"
+    },
+    {
+      "n": 6,
+      "largura": 960,
+      "altura": 1200,
+      "v": "0818efdf"
+    },
+    {
+      "n": 7,
+      "largura": 960,
+      "altura": 1200,
+      "v": "ad4b6044"
+    }
+  ],
+  "16751272602": [
+    {
+      "n": 1,
+      "largura": 960,
+      "altura": 1200,
+      "v": "7368ddc2"
+    },
+    {
+      "n": 2,
+      "largura": 960,
+      "altura": 1200,
+      "v": "0818efdf"
+    },
+    {
+      "n": 3,
+      "largura": 960,
+      "altura": 1200,
+      "v": "ad4b6044"
     }
   ],
   "16748690967": [

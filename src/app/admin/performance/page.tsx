@@ -214,6 +214,12 @@ export default async function PaginaPerformance({ searchParams }: { searchParams
         linhas={v.produtos.slice(0, 30).map((p) => [p.produto, p.vistas, p.carrinho, pcto(p.pctCarrinho), p.vendidas, pcto(p.pctCompra)])}
       />
       <Tabela
+        titulo="O que buscaram na loja"
+        nota="Termo digitado na busca (sem acento; e-mail ou telefone aparece como “(oculto)”). Sem resultado = a busca não achou nenhuma peça: é a lista do que procuram e a loja não tem, ou não encontra pelo nome. Medido desde 16/12/2026."
+        cab={["Termo", "Buscas", "Sem resultado"]}
+        linhas={v.buscas.slice(0, 30).map((b) => [b.termo, b.vezes, b.semResultado])}
+      />
+      <Tabela
         titulo="Páginas mais vistas e tempo de tela"
         cab={["Página", "Vistas", "Tempo médio"]}
         linhas={v.paginas.slice(0, 30).map((p) => [p.caminho, p.vistas, p.segMedio === null ? "—" : duracao(p.segMedio)])}

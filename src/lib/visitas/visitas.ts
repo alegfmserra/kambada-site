@@ -18,7 +18,7 @@ import { canalDaOrigem, ficaForaDaMedicao } from "./canal";
  * (carrinho, checkout, pedido, conta, entrar, admin, api).
  */
 
-export type TipoVisita = "pagina" | "tempo" | "produto" | "carrinho" | "checkout" | "clique" | "vital" | "compra" | "erro404";
+export type TipoVisita = "pagina" | "tempo" | "produto" | "carrinho" | "checkout" | "clique" | "vital" | "compra" | "erro404" | "busca";
 
 export const APARELHOS = ["celular", "tablet", "computador"] as const;
 export type Aparelho = (typeof APARELHOS)[number];
@@ -36,7 +36,13 @@ export type EventoVisita = {
   seg?: number;
   /** Nome do produto (tipos "produto" e "carrinho"). */
   produto?: string;
+  /** Carrinho: unidades. Busca: quantas peças a busca encontrou (0 = a loja não tem). */
   qtd?: number;
+  /**
+   * Termo digitado na busca da loja (16/12/2026, pedido do Alexandre), sem acento,
+   * até 40 letras, e "(oculto)" se parecer e-mail ou telefone (termoParaMedicao).
+   */
+  termo?: string;
   /** Clique em link ou botão: texto curto do elemento (tipo "clique"). */
   rotulo?: string;
   /** Para onde o clique leva: caminho interno sem query, ou só o site de fora ("instagram.com"). */
@@ -137,6 +143,12 @@ function lerEventoBase(bruto: unknown): Omit<EventoVisita, "em"> | null {
     }
     case "compra":
       return { tipo: "compra" };
+    case "busca": {
+      const termo = texto(o.termo, 40)?.toLowerCase();
+      if (!termo) return null;
+      const qtd = Math.min(Math.max(Math.round(Number(o.qtd) || 0), 0), 999);
+      return { tipo: "busca", termo, qtd };
+    }
     case "erro404": {
       const caminho = normalizarCaminho(o.caminho);
       return caminho ? { tipo: "erro404", caminho } : null;
@@ -232,6 +244,8 @@ export type ResumoVisitas = {
   checkouts: number;
   cliques: number;
   topCliques: { rotulo: string; destino?: string; cliques: number }[];
+  /** Termos buscados na loja, do mais buscado; `semResultado` = vezes em que nada foi achado. */
+  buscas: { termo: string; vezes: number; semResultado: number }[];
 };
 
 /** Eventos dos últimos `dias` dias (fuso de São Luís); `dias` null = tudo; 1 = só hoje. */
@@ -264,8 +278,16 @@ export function resumirVisitas(es: EventoVisita[], pedidos: PedidoParaMedir[]): 
   let checkouts = 0;
   let cliques = 0;
   const cliquesPor = new Map<string, { rotulo: string; destino?: string; cliques: number }>();
+  const buscasPor = new Map<string, { termo: string; vezes: number; semResultado: number }>();
 
   for (const e of es) {
+    if (e.tipo === "busca" && e.termo) {
+      const b = buscasPor.get(e.termo) ?? { termo: e.termo, vezes: 0, semResultado: 0 };
+      b.vezes += 1;
+      if (!e.qtd) b.semResultado += 1;
+      buscasPor.set(e.termo, b);
+      continue;
+    }
     if (e.tipo === "clique" && e.rotulo) {
       cliques += 1;
       const chave = `${e.rotulo}|${e.destino ?? ""}`;
@@ -310,6 +332,7 @@ export function resumirVisitas(es: EventoVisita[], pedidos: PedidoParaMedir[]): 
     checkouts,
     cliques,
     topCliques: [...cliquesPor.values()].sort((a, b) => b.cliques - a.cliques),
+    buscas: [...buscasPor.values()].sort((a, b) => b.vezes - a.vezes || a.termo.localeCompare(b.termo)),
     paginas: [...paginasMap.entries()]
       .filter(([, g]) => g.vistas > 0)
       .map(([caminho, g]) => ({

@@ -106,3 +106,19 @@ describe("resumirVisitas", () => {
     expect(r.pedidos).toBe(0);
   });
 });
+
+describe("busca na loja", () => {
+  it("aceita o termo buscado e conta as buscas sem resultado", () => {
+    expect(lerEvento({ tipo: "busca", termo: "Camisa Guara", qtd: 3 })).toEqual({ tipo: "busca", termo: "camisa guara", qtd: 3 });
+    expect(lerEvento({ tipo: "busca", termo: "" })).toBeNull();
+    const es: EventoVisita[] = [
+      { em: "2026-12-16T12:00:00Z", tipo: "busca", termo: "camisa", qtd: 5 },
+      { em: "2026-12-16T12:01:00Z", tipo: "busca", termo: "camisa", qtd: 5 },
+      { em: "2026-12-16T12:02:00Z", tipo: "busca", termo: "caneca", qtd: 0 },
+    ];
+    expect(resumirVisitas(es, []).buscas).toEqual([
+      { termo: "camisa", vezes: 2, semResultado: 0 },
+      { termo: "caneca", vezes: 1, semResultado: 1 },
+    ]);
+  });
+});

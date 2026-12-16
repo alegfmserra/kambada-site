@@ -19,6 +19,8 @@ import { listarRespostas, resumir, ROTULOS, type Resposta } from "../pesquisa/pe
 import { listarContas, type Conta } from "../play/contas";
 import { listarEventosPartida, resumirPartidas, type EventoPartida } from "../play/jogos/partidas";
 import { dadosDoPlacar, type Pontuacao, type PremioEmitido } from "../play/jogos/placar";
+import { listarAvaliacoes, type Avaliacao } from "../avaliacoes/avaliacoes";
+import { listarVisitas, type EventoVisita } from "../visitas/visitas";
 
 export type Dados = {
   pedidos: RegistroPedido[];
@@ -28,18 +30,24 @@ export type Dados = {
   pontuacoes: Pontuacao[];
   premios: PremioEmitido[];
   partidas: EventoPartida[];
+  /** Avaliações das peças (todas, com o status da moderação). */
+  avaliacoes?: Avaliacao[];
+  /** Visitas ao site, evento por evento (anônimas), para análise fora do painel (16/12/2026). */
+  visitas?: EventoVisita[];
 };
 
 export async function reunirDados(): Promise<Dados> {
-  const [pedidos, contas, respostas, cupons, placar, partidas] = await Promise.all([
+  const [pedidos, contas, respostas, cupons, placar, partidas, avaliacoes, visitas] = await Promise.all([
     listarRegistros(10000),
     listarContas(),
     listarRespostas(),
     listarCupons(),
     dadosDoPlacar(),
     listarEventosPartida(),
+    listarAvaliacoes(),
+    listarVisitas(),
   ]);
-  return { pedidos, contas, respostas, cupons, pontuacoes: placar.pontuacoes, premios: placar.premios, partidas };
+  return { pedidos, contas, respostas, cupons, pontuacoes: placar.pontuacoes, premios: placar.premios, partidas, avaliacoes, visitas };
 }
 
 const rotulo = (v: string | undefined) => (v ? (ROTULOS[v] ?? v) : "");
@@ -439,6 +447,71 @@ export async function montarPlanilha(d: Dados, agora = new Date()): Promise<Buff
       { header: "Emitido em", key: "emitidoEm", width: 18 },
     ],
     d.premios.map((x) => ({ semana: x.semana, posicao: x.posicao, percentual: x.percentual, codigo: x.codigo, emitidoEm: data(x.emitidoEm) })),
+  );
+
+  aba(
+    wb,
+    "Avaliações",
+    [
+      { header: "Data", key: "em", width: 18 },
+      { header: "Pedido", key: "pedido", width: 22 },
+      { header: "Peça", key: "produtoNome", width: 36 },
+      { header: "Opção", key: "opcao", width: 20 },
+      { header: "Nota", key: "nota", width: 6 },
+      { header: "Comentário", key: "texto", width: 60 },
+      { header: "Nome", key: "nome", width: 20 },
+      { header: "Pode publicar", key: "autoriza", width: 12 },
+      { header: "Situação", key: "status", width: 12 },
+    ],
+    (d.avaliacoes ?? []).map((x) => ({
+      em: data(x.em),
+      pedido: x.pedido,
+      produtoNome: seguro(x.produtoNome),
+      opcao: seguro(x.opcao),
+      nota: x.nota,
+      texto: seguro(x.texto),
+      nome: seguro(x.nome),
+      autoriza: x.autorizaPublicar ? "sim" : "não",
+      status: x.status,
+    })),
+  );
+
+  // Data/hora em ISO (UTC), sem formatar: é a aba para análise, não para leitura.
+  aba(
+    wb,
+    "Visitas do site",
+    [
+      { header: "Em (UTC)", key: "em", width: 24 },
+      { header: "Tipo", key: "tipo", width: 10 },
+      { header: "Visita", key: "s", width: 12 },
+      { header: "Aparelho", key: "aparelho", width: 11 },
+      { header: "Caminho", key: "caminho", width: 40 },
+      { header: "Canal", key: "canal", width: 16 },
+      { header: "Campanha", key: "campanha", width: 20 },
+      { header: "Produto", key: "produto", width: 36 },
+      { header: "Qtd", key: "qtd", width: 6 },
+      { header: "Rótulo", key: "rotulo", width: 30 },
+      { header: "Destino", key: "destino", width: 30 },
+      { header: "Segundos", key: "seg", width: 9 },
+      { header: "Vital", key: "nome", width: 7 },
+      { header: "Valor", key: "valor", width: 9 },
+    ],
+    (d.visitas ?? []).map((x) => ({
+      em: x.em,
+      tipo: x.tipo,
+      s: x.s,
+      aparelho: x.aparelho,
+      caminho: seguro(x.caminho),
+      canal: seguro(x.canal),
+      campanha: seguro(x.campanha),
+      produto: seguro(x.produto),
+      qtd: x.qtd,
+      rotulo: seguro(x.rotulo),
+      destino: seguro(x.destino),
+      seg: x.seg,
+      nome: x.nome,
+      valor: x.valor,
+    })),
   );
 
   return Buffer.from(await wb.xlsx.writeBuffer());

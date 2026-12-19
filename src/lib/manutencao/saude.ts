@@ -38,7 +38,7 @@ export type Saude = {
   verificadoEm: string;
   bling: Item & { expiraEm?: string; renovouAgora?: boolean };
   melhorEnvio: Item;
-  mercadoPago: Item;
+  mercadoPago: Item & { credencial?: boolean };
   email: Item;
   pedidosComFalha: Item & { refs: string[] };
 };
@@ -89,10 +89,32 @@ async function melhorEnvio(): Promise<Item> {
   };
 }
 
-async function mercadoPago(): Promise<Item> {
-  if (!mercadoPagoConfigurado()) return { ok: false, detalhe: "MERCADOPAGO_ACCESS_TOKEN ausente" };
-  const r = await conferirChave();
-  return r.ok ? { ok: true, detalhe: `ambiente ${r.ambiente}` } : { ok: false, detalhe: `HTTP ${r.status} ${r.detalhe ?? ""}`.trim() };
+/**
+ * Mercado Pago: separa credencial inválida (401/403, token ausente: avisa na hora) de
+ * instabilidade do lado deles (sem resposta ou 5xx: confere de novo em 20 s e, se continuar,
+ * só avisa na 2ª rodada seguida). O alerta de 19/12/2026 13:58 era um 504 Gateway Timeout
+ * e saiu com o título "credencial inválida" (pedido do Alexandre, 19/12/2026).
+ */
+async function mercadoPago(): Promise<Item & { credencial?: boolean }> {
+  if (!mercadoPagoConfigurado()) return { ok: false, credencial: true, detalhe: "MERCADOPAGO_ACCESS_TOKEN ausente" };
+  let r = await conferirChave();
+  if (!r.ok && (r.status === 0 || r.status >= 500)) {
+    await new Promise((ok) => setTimeout(ok, 20_000));
+    r = await conferirChave();
+  }
+  if (r.ok) return { ok: true, detalhe: `ambiente ${r.ambiente}` };
+  if (r.status === 401 || r.status === 403) {
+    return {
+      ok: false,
+      credencial: true,
+      detalhe: `HTTP ${r.status} ${r.detalhe ?? ""} — token recusado; gerar novo Access Token no painel do Mercado Pago e colar em MERCADOPAGO_ACCESS_TOKEN na Hostinger`.trim(),
+    };
+  }
+  return {
+    ok: false,
+    credencial: false,
+    detalhe: `${r.status === 0 ? "sem resposta" : `HTTP ${r.status}`} do Mercado Pago em duas tentativas — instabilidade deles ou da rede, não da credencial. O site confere de novo em 6 h; testar um pagamento no checkout`,
+  };
 }
 
 async function email(): Promise<Item> {
@@ -243,7 +265,10 @@ Carregar: melhorenvio.com.br → Carteira → Adicionar saldo (Pix cai na hora).
       // Sem permissão de ler o saldo: a compra da etiqueta mostrará o erro.
     }
   }
-  if (!s.mercadoPago.ok) alertas.mercadoPago = await alertar("mercado-pago", "Mercado Pago com credencial inválida", `${s.mercadoPago.detalhe}\n\nSem ele, ninguém consegue pagar.`);
+  const mpCredencial = !s.mercadoPago.ok && s.mercadoPago.credencial !== false;
+  const avisarMercadoPagoFora = await avisarSeFalhaSeguida("mercado-pago", s.mercadoPago.ok || mpCredencial, s.mercadoPago.detalhe, QUEDA_PASSAGEIRA);
+  if (mpCredencial) alertas.mercadoPago = await alertar("mercado-pago", "Mercado Pago com credencial inválida", `${s.mercadoPago.detalhe}\n\nSem ele, ninguém consegue pagar.`);
+  else if (avisarMercadoPagoFora) alertas.mercadoPago = await alertar("mercado-pago", "Mercado Pago fora do ar", `${s.mercadoPago.detalhe}.\n\nNão é a nossa credencial: é o Mercado Pago que não responde. Enquanto durar, o pagamento pelo site pode falhar.`);
   if (avisarEmail) alertas.email = await alertar("smtp", "E-mail da loja não autentica", s.email.detalhe);
   if (!s.pedidosComFalha.ok && s.pedidosComFalha.refs.length) {
     alertas.pedidos = await alertar(

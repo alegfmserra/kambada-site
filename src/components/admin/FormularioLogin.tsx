@@ -1,12 +1,16 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useActionState } from "react";
 import { entrar, type EstadoLogin } from "@/app/admin/acoes";
 
 export default function FormularioLogin() {
   const [estado, enviar, enviando] = useActionState<EstadoLogin, FormData>(entrar, {});
+  // Depois da senha, volta para esta mesma página do painel.
+  const pagina = usePathname();
   return (
     <form action={enviar} className="mx-auto max-w-sm space-y-4 rounded-3xl border border-borda bg-superficie p-6">
+      <input type="hidden" name="voltar" value={pagina ?? ""} />
       <div>
         <label htmlFor="adm-senha" className="block text-sm font-semibold">
           Senha da loja

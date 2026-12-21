@@ -87,7 +87,15 @@ export async function entrar(_anterior: EstadoLogin, formulario: FormData): Prom
     path: "/admin",
     maxAge: DURACAO_SESSAO_S,
   });
-  redirect("/admin/pedidos");
+  // Volta para a página onde a senha foi digitada (20/12/2026: quem entrava por
+  // Novidades caía em Pedidos e achava que Novidades não carregava).
+  redirect(destinoDepoisDoLogin(formulario.get("voltar")));
+}
+
+/** Só páginas do próprio painel (/admin/...); qualquer outra coisa vai para Pedidos. */
+function destinoDepoisDoLogin(bruto: FormDataEntryValue | null): string {
+  const v = typeof bruto === "string" ? bruto : "";
+  return /^\/admin\/[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(v) ? v : "/admin/pedidos";
 }
 
 export async function sair(): Promise<void> {

@@ -45,10 +45,19 @@ import {
 } from "@/lib/pedidos/posVendaLoja";
 import { criarNotaDeDevolucao, enviarNotaDeDevolucao } from "@/lib/fiscal/devolucao";
 import { buscarCatalogo } from "@/lib/bling/produtos";
+import {
+  ehFaixa,
+  lerFaixas,
+  lerPlanilhaDoFred,
+  montarCarga,
+  problemaDaFaixa,
+  salvarFaixas as salvarFaixasEmDisco,
+} from "@/lib/cupons/faixas";
 import { indexarOpcoes } from "@/lib/carrinho/validar";
 import { atualizarRastreio, gerarEtiqueta } from "@/lib/frete/etiqueta";
 import {
   FORMATO_CODIGO,
+  cupomDaCampanha2027,
   listarCupons,
   normalizarCodigo,
   salvarCupons,
@@ -350,6 +359,9 @@ export async function alternarCupom(formulario: FormData): Promise<void> {
   if (c) {
     c.ativo = !c.ativo;
     await salvarCupons(cupons);
+  } else if (codigo === cupomDaCampanha2027().codigo) {
+    // O cupom da campanha só entra no arquivo quando é pausado pela primeira vez.
+    await salvarCupons([...cupons, { ...cupomDaCampanha2027(), ativo: false }]);
   }
   revalidatePath("/admin/cupons");
 }
@@ -456,4 +468,92 @@ export async function dispararNovidades(formulario: FormData): Promise<void> {
   voltarNovidades(
     `Novidades enviadas para ${enviados} ${enviados === 1 ? "cliente" : "clientes"}${campanha.falhas ? ` (${campanha.falhas} falharam)` : ""}.`,
   );
+}
+
+// ---------------------------------------------------------------------------
+// Faixas de desconto (campanha "2027 de Kambada", 20/12/2026)
+// ---------------------------------------------------------------------------
+
+export type EstadoFaixas = { erro?: string; ok?: string; avisos?: string[] };
+
+async function exigirSessaoFaixas(): Promise<void> {
+  if (!sessaoValida((await cookies()).get(COOKIE_ADMIN)?.value)) redirect("/admin/faixas");
+}
+
+/** A vitrine (selo de desconto nas fotos) e o painel se refazem na hora. */
+function refazerVitrine(): void {
+  revalidatePath("/", "layout");
+}
+
+/** Carrega a planilha do Fred (aba "Produtos"): faixa sugerida/decidida e teto de cada peça. */
+export async function carregarPlanilhaFaixas(_anterior: EstadoFaixas, formulario: FormData): Promise<EstadoFaixas> {
+  await exigirSessaoFaixas();
+  const arquivo = formulario.get("planilha");
+  if (!(arquivo instanceof File) || arquivo.size === 0) return { erro: "Escolha a planilha .xlsx do Fred." };
+  if (arquivo.size > 5 * 1024 * 1024) return { erro: "Planilha grande demais (máx. 5 MB)." };
+  let linhas;
+  try {
+    linhas = await lerPlanilhaDoFred(await arquivo.arrayBuffer());
+  } catch (e) {
+    return { erro: e instanceof Error ? e.message : "Não consegui ler a planilha." };
+  }
+  const [tabela, { produtos }] = await Promise.all([lerFaixas(), buscarCatalogo()]);
+  const carga = montarCarga(
+    linhas,
+    produtos.filter((p) => !p.oculto),
+    tabela.percentuais,
+  );
+  await salvarFaixasEmDisco({ ...tabela, produtos: carga.produtos, origem: arquivo.name.slice(0, 120) });
+  refazerVitrine();
+  const avisos = [
+    ...(carga.rebaixados.length ? [`Ficaram em FORA (passariam do teto ou sem custo): ${carga.rebaixados.join(", ")}.`] : []),
+    ...(carga.semProdutoNoSite.length ? [`Na planilha, mas sem produto com o mesmo nome no site: ${carga.semProdutoNoSite.join(", ")}.`] : []),
+    ...(carga.foraDaPlanilha.length ? [`No site, mas fora da planilha (ficam em FORA, sem teto): ${carga.foraDaPlanilha.join(", ")}.`] : []),
+  ];
+  return { ok: `${Object.keys(carga.produtos).length} produtos carregados da planilha.`, avisos };
+}
+
+/** Grava os percentuais das faixas e a faixa de cada produto (campos `faixa-<ID>`). */
+export async function salvarTabelaFaixas(_anterior: EstadoFaixas, formulario: FormData): Promise<EstadoFaixas> {
+  await exigirSessaoFaixas();
+  const tabela = await lerFaixas();
+
+  const percentuais = { ...tabela.percentuais };
+  for (const f of ["QUEIMA", "LENTO", "GIRANDO"] as const) {
+    const v = Number(formulario.get(`pct-${f}`));
+    if (!Number.isInteger(v) || v < 1 || v > 60) return { erro: `${f}: um número inteiro entre 1% e 60%.` };
+    percentuais[f] = v;
+  }
+  const nova = { ...tabela, percentuais, produtos: { ...tabela.produtos } };
+
+  const { produtos } = await buscarCatalogo();
+  const recusados: string[] = [];
+  for (const p of produtos) {
+    if (!p.idBling) continue;
+    const bruto = formulario.get(`faixa-${p.idBling}`);
+    if (bruto === null) continue;
+    const faixa = String(bruto);
+    if (!ehFaixa(faixa)) continue;
+    const atual = nova.produtos[String(p.idBling)];
+    const teto = atual?.teto ?? null;
+    const problema = problemaDaFaixa(nova, faixa, teto);
+    if (problema) {
+      recusados.push(`${p.nome}: ${problema}`);
+      continue;
+    }
+    nova.produtos[String(p.idBling)] = { faixa, teto, nome: p.nome };
+  }
+  // Mudar os percentuais pode fazer uma faixa já gravada passar do teto: essas peças caem para FORA.
+  for (const [id, p] of Object.entries(nova.produtos)) {
+    const problema = problemaDaFaixa(nova, p.faixa, p.teto);
+    if (problema) {
+      recusados.push(`${p.nome ?? id}: ${problema} (foi para FORA)`);
+      nova.produtos[id] = { ...p, faixa: "FORA" };
+    }
+  }
+  await salvarFaixasEmDisco(nova);
+  refazerVitrine();
+  return recusados.length
+    ? { ok: "Faixas salvas, com exceções.", avisos: recusados }
+    : { ok: "Faixas salvas. A vitrine já mostra o desconto novo." };
 }

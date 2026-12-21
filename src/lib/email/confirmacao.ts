@@ -77,8 +77,8 @@ export function textoConfirmacao(d: DadosEmail): string {
     `Data: ${dataDoPedido(r.criadoEm)}`,
     `Pagamento: ${formaDePagamento(r)}`,
     "",
-    ...r.itens.map((i) => `• ${i.quantidade}× ${i.nome} — ${real(i.preco * i.quantidade)}`),
-    ...(r.cupom ? [`Cupom ${r.cupom.codigo} (${r.cupom.percentual}%): −${real(r.cupom.desconto)}`] : []),
+    ...r.itens.map((i) => `• ${i.quantidade}× ${i.nome}${sufixoDesconto(i)} — ${real(i.preco * i.quantidade)}`),
+    ...(r.cupom ? [`Cupom ${r.cupom.codigo}${rotuloPercentual(r)}: −${real(r.cupom.desconto)}`] : []),
     r.entrega.retirada
       ? "Retirada no ateliê — grátis"
       : r.entrega.local
@@ -112,11 +112,26 @@ function linhaTabela(rotulo: string, valor: string, destaque = false): string {
   return `<tr><td style="padding:7px 0;${borda}${peso}">${rotulo}</td><td style="padding:7px 0;text-align:right;white-space:nowrap;${borda}${peso}">${valor}</td></tr>`;
 }
 
+/**
+ * Cupom por faixa (20/12/2026): cada peça tem o seu percentual. A peça mostra o dela
+ * (" (−40%)"); a linha do cupom só mostra percentual quando é o mesmo em todas.
+ */
+function sufixoDesconto(i: { desconto?: number }): string {
+  return i.desconto ? ` (−${i.desconto}%)` : "";
+}
+
+function rotuloPercentual(r: RegistroPedido): string {
+  if (!r.cupom) return "";
+  const pcts = new Set(r.itens.map((i) => i.desconto).filter((d) => typeof d === "number"));
+  if (pcts.size > 1) return " (desconto por peça)";
+  return ` (${pcts.size === 1 ? [...pcts][0] : r.cupom.percentual}%)`;
+}
+
 function linhaDesconto(r: RegistroPedido, comParceiro = false): string {
   if (!r.cupom) return "";
   const parceiro = comParceiro && r.cupom.parceiro ? ` · parceiro ${escaparHtml(r.cupom.parceiro)}` : "";
   return linhaTabela(
-    `<strong>Cupom ${escaparHtml(r.cupom.codigo)}</strong> (${r.cupom.percentual}%)${parceiro}`,
+    `<strong>Cupom ${escaparHtml(r.cupom.codigo)}</strong>${rotuloPercentual(r)}${parceiro}`,
     `<strong>−${real(r.cupom.desconto)}</strong>`,
   );
 }
@@ -125,7 +140,7 @@ export function htmlConfirmacao(d: DadosEmail): string {
   const { registro: r } = d;
   const e = escaparHtml;
   const primeiro = e(r.cliente.nome.split(" ")[0]);
-  const itens = r.itens.map((i) => linhaTabela(`${i.quantidade}× ${e(i.nome)}`, real(i.preco * i.quantidade))).join("");
+  const itens = r.itens.map((i) => linhaTabela(`${i.quantidade}× ${e(i.nome)}${sufixoDesconto(i)}`, real(i.preco * i.quantidade))).join("");
   const entrega = r.entrega.retirada ? "Retirada no ateliê" : e(r.entrega.descricao);
   const valorEntrega = r.entrega.retirada || r.entrega.valor === 0 ? "Grátis" : real(r.entrega.valor);
   const acompanhar = `${d.urlDoSite}/pedido?ref=${encodeURIComponent(r.ref)}`;
@@ -327,10 +342,10 @@ export function textoLoja(d: DadosLoja): string {
     `${dataDoPedido(r.criadoEm)} · ${formaDePagamento(r)} · Total ${real(r.total)}`,
     "",
     "PEÇAS",
-    ...r.itens.map((i) => `• ${i.quantidade}× ${i.nome} — ${real(i.preco * i.quantidade)}`),
+    ...r.itens.map((i) => `• ${i.quantidade}× ${i.nome}${sufixoDesconto(i)} — ${real(i.preco * i.quantidade)}`),
     ...(r.cupom
       ? [
-          `CUPOM ${r.cupom.codigo} (${r.cupom.percentual}%): −${real(r.cupom.desconto)}${
+          `CUPOM ${r.cupom.codigo}${rotuloPercentual(r)}: −${real(r.cupom.desconto)}${
             r.cupom.parceiro ? ` · parceiro ${r.cupom.parceiro}` : ""
           }`,
         ]
@@ -355,7 +370,7 @@ export function textoLoja(d: DadosLoja): string {
 export function htmlLoja(d: DadosLoja): string {
   const { registro: r, cliente: c } = d;
   const e = escaparHtml;
-  const itens = r.itens.map((i) => linhaTabela(`${i.quantidade}× ${e(i.nome)}`, real(i.preco * i.quantidade))).join("");
+  const itens = r.itens.map((i) => linhaTabela(`${i.quantidade}× ${e(i.nome)}${sufixoDesconto(i)}`, real(i.preco * i.quantidade))).join("");
   const entrega = r.entrega.retirada
     ? `<p style="margin:0;font-weight:bold">📍 RETIRADA NO ATELIÊ</p><p style="margin:4px 0 0">Sem etiqueta. O cliente combina o horário pelo WhatsApp.</p>`
     : r.entrega.local

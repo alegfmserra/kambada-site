@@ -13,6 +13,7 @@ import { FOTOS } from "@/lib/fotos";
 import { destaquesDaHome, pecaDeCapa } from "@/lib/loja/destaques";
 import { procuraDoSite } from "@/lib/loja/procuraDoSite";
 import { og } from "@/lib/seo/og";
+import { selosDeDesconto } from "@/lib/cupons/selos";
 import { REDES, SITE, WHATSAPP } from "@/lib/site";
 
 // Título e descrição são os do layout raiz; aqui só o endereço próprio da home.
@@ -60,7 +61,7 @@ export const revalidate = 600;
 
 export default async function Home() {
   const destaques = artigosPublicados().slice(0, 3);
-  const [{ categorias, produtos }, procura] = await Promise.all([buscarCatalogo(), procuraDoSite()]);
+  const [{ categorias, produtos }, procura, selos] = await Promise.all([buscarCatalogo(), procuraDoSite(), selosDeDesconto()]);
   const temFoto = (p: (typeof produtos)[number]) => fotoDoProduto(p) !== null;
   // As mais procuradas dos últimos 30 dias (visita, carrinho, compra); sem dados, uma por categoria.
   const vitrine = destaquesDaHome(produtos, categorias, temFoto, undefined, undefined, procura);
@@ -166,7 +167,7 @@ export default async function Home() {
             <VistaDeLista nome="Home: da nossa lojinha" itens={itensDeLista(vitrine)} />
             <ul className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3" data-lista="Home: da nossa lojinha">
               {vitrine.map((produto) => (
-                <CartaoProduto key={produto.slug} produto={produto} compacto />
+                <CartaoProduto key={produto.slug} produto={produto} compacto desconto={produto.idBling ? selos.get(produto.idBling) : 0} />
               ))}
             </ul>
             <div className="mt-10">

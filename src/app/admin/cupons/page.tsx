@@ -4,7 +4,7 @@ import FormularioCupom from "@/components/admin/FormularioCupom";
 import FormularioLogin from "@/components/admin/FormularioLogin";
 import MenuAdmin from "@/components/admin/MenuAdmin";
 import { adminConfigurado, COOKIE_ADMIN, sessaoValida } from "@/lib/admin/sessao";
-import { listarCupons, relatorioDoCupom, ROTULO_PERIODO } from "@/lib/cupons/cupons";
+import { listarCuponsComCampanha, relatorioDoCupom, ROTULO_PERIODO } from "@/lib/cupons/cupons";
 import { emReais, formatarReais } from "@/lib/loja/dinheiro";
 import { listarRegistros } from "@/lib/pedidos/registro";
 import { alternarCupom, excluirCupom } from "../acoes";
@@ -43,7 +43,7 @@ export default async function PaginaCupons() {
     );
   }
 
-  const [cupons, registros] = await Promise.all([listarCupons(), listarRegistros(5000)]);
+  const [cupons, registros] = await Promise.all([listarCuponsComCampanha(), listarRegistros(5000)]);
 
   return (
     <section className="mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6">
@@ -71,7 +71,14 @@ export default async function PaginaCupons() {
                   <div>
                     <p className="font-mono text-xl font-bold">{c.codigo}</p>
                     <p className="text-sm text-texto-suave">
-                      {c.percentual}% nas peças · {c.limite.usos} usos {ROTULO_PERIODO[c.limite.periodo]}
+                      {c.porFaixa ? (
+                        <>
+                          por faixa (<a href="/admin/faixas" className="underline underline-offset-4">/admin/faixas</a>)
+                        </>
+                      ) : (
+                        `${c.percentual}% nas peças`
+                      )}{" "}
+                      · {c.limite.usos} usos {ROTULO_PERIODO[c.limite.periodo]}
                       {c.parceiro ? ` · parceiro ${c.parceiro}` : ""}
                       {c.comissaoPercentual ? ` · comissão ${c.comissaoPercentual}%` : ""}
                     </p>
@@ -124,12 +131,13 @@ export default async function PaginaCupons() {
                       {c.ativo ? "Pausar" : "Reativar"}
                     </button>
                   </form>
-                  <form action={excluirCupom}>
+                  {/* O cupom da campanha existe de saída: pausar, sim; excluir, não (ele voltaria). */}
+                  {!c.porFaixa && <form action={excluirCupom}>
                     <input type="hidden" name="codigo" value={c.codigo} />
                     <button type="submit" className="rounded-full border border-red-500 px-4 py-1.5 text-sm font-semibold text-red-500">
                       Excluir
                     </button>
-                  </form>
+                  </form>}
                 </div>
               </li>
             );

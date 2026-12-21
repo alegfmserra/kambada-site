@@ -22,7 +22,11 @@ export type RetratoPedido = {
   v: typeof VERSAO_RETRATO;
   /** Referência nossa, também em `external_reference` do pagamento. */
   ref: string;
-  itens: { id: number; q: number; p: number; n: string }[];
+  /**
+   * `d`: desconto do cupom nesta peça, em % inteiro (cupom por faixa, 20/12/2026).
+   * Retrato antigo sem `d` usa o percentual único do cupom.
+   */
+  itens: { id: number; q: number; p: number; n: string; d?: number }[];
   /** `retirada`: o cliente busca no ateliê — sem transporte, sem frete. */
   frete: { servico: string; valor: number; prazo: number; gratis: boolean; retirada?: boolean; local?: boolean };
   cliente: DadosCliente;
@@ -42,6 +46,12 @@ export function novaReferencia(agora = new Date(), aleatorio = Math.random): str
     .toUpperCase()
     .padStart(6, "0");
   return `KMB-${data}-${sufixo}`;
+}
+
+/** Desconto (% inteiro) de uma peça do retrato: o dela, ou o único do cupom. */
+export function descontoDaPeca(retrato: Pick<RetratoPedido, "cupom">, item: { d?: number }): number {
+  if (!retrato.cupom) return 0;
+  return typeof item.d === "number" ? item.d : retrato.cupom.percentual;
 }
 
 export function lerRetrato(bruto: unknown): RetratoPedido | null {

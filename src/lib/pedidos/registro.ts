@@ -26,7 +26,8 @@ export type RegistroPedido = {
   pagamentoId: number;
   criadoEm: string;
   cliente: { nome: string; email: string };
-  itens: { id: number; nome: string; quantidade: number; preco: number }[];
+  /** `preco` é o cheio; `desconto` é o % do cupom nesta peça (só com cupom; 20/12/2026). */
+  itens: { id: number; nome: string; quantidade: number; preco: number; desconto?: number }[];
   entrega: { descricao: string; valor: number; retirada: boolean; prazoDias: number; local?: boolean };
   total: number;
   pagamento: { tipo?: string; parcelas?: number; taxa?: number };

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { sair } from "@/app/admin/acoes";
 
 /** Navegação da área de controle — pedidos, cupons, avaliações e dados do site. */
-export default function MenuAdmin({ ativa }: { ativa: "pedidos" | "cupons" | "avaliacoes" | "dados" | "performance" | "novidades" }) {
+export default function MenuAdmin({ ativa }: { ativa: "pedidos" | "cupons" | "faixas" | "avaliacoes" | "dados" | "performance" | "novidades" }) {
   const item = (href: string, rotulo: string, chave: typeof ativa) => (
     <Link
       href={href}
@@ -18,6 +18,7 @@ export default function MenuAdmin({ ativa }: { ativa: "pedidos" | "cupons" | "av
     <nav aria-label="Área de controle" className="flex flex-wrap items-center gap-2">
       {item("/admin/pedidos", "Pedidos", "pedidos")}
       {item("/admin/cupons", "Cupons", "cupons")}
+      {item("/admin/faixas", "Faixas de desconto", "faixas")}
       {item("/admin/avaliacoes", "Avaliações", "avaliacoes")}
       {item("/admin/novidades", "Novidades por e-mail", "novidades")}
       {item("/admin/performance", "Performance do site", "performance")}

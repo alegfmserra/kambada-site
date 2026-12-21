@@ -12,6 +12,7 @@ import { buscarCatalogo } from "@/lib/bling/produtos";
 import { CATEGORIAS, categoriaPorSlug } from "@/lib/catalogo";
 import { itensFiltraveis } from "@/lib/loja/filtros";
 import { og } from "@/lib/seo/og";
+import { selosDeDesconto } from "@/lib/cupons/selos";
 import { linkWhatsApp, SITE } from "@/lib/site";
 
 /** Tipado à mão: PageProps só existe depois do build. */
@@ -96,7 +97,7 @@ export default async function Categoria({ params }: Props) {
   const categoria = categoriaPorSlug(slug);
   if (!categoria) notFound();
 
-  const catalogo = await buscarCatalogo();
+  const [catalogo, selos] = await Promise.all([buscarCatalogo(), selosDeDesconto()]);
   const produtos = catalogo.produtos.filter((p) => p.categoria === slug && !p.oculto);
 
   // Dados estruturados da vitrine (migalhas + lista de peças), para o Google entender a categoria.
@@ -173,7 +174,7 @@ export default async function Categoria({ params }: Props) {
             lista={`Categoria: ${categoria.nome}`}
             itens={itensFiltraveis(categoria.slug, produtos)}
             cartoes={produtos.map((produto) => (
-              <CartaoProduto key={produto.slug} produto={produto} />
+              <CartaoProduto key={produto.slug} produto={produto} desconto={produto.idBling ? selos.get(produto.idBling) : 0} />
             ))}
           />
         </div>

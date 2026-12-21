@@ -521,11 +521,29 @@ describe("cupom no pagamento e no Bling", () => {
     expect(somaItens + 2437).toBe(totalDoRetratoEmCentavos(comCupom()));
   });
 
-  it("no Bling, as peças ficam com o preço cheio e o desconto vai no pedido", () => {
+  it("no Bling, cada peça vai com o preço já descontado (igual ao Mercado Pago) e o total bate", () => {
     const pagamento = { id: 1, status: "approved" } as Parameters<typeof montarPedido>[0]["pagamento"];
     const p = montarPedido({ retrato: comCupom(), pagamento, idContato: 1, idForma: 1 });
-    expect(p.itens.map((i) => i.valor)).toEqual([89.9, 185]);
-    expect(p).toMatchObject({ desconto: { valor: 18.23, unidade: "REAL" } });
+    expect(p.itens.map((i) => i.valor)).toEqual([85.41, 175.75]);
+    expect(p).not.toHaveProperty("desconto");
     expect(p.parcelas[0].valor).toBe(389.17 - 18.23);
+  });
+
+  it("cupom por faixa: cada peça com o seu percentual no Mercado Pago e no Bling", () => {
+    const base = retratoExemplo();
+    // 2 × 89,90 a 40% (53,94) + 185,00 fora (0%): desconto 2 × 3596 = 7192
+    const retrato: RetratoPedido = {
+      ...base,
+      itens: [{ ...base.itens[0], d: 40 }, { ...base.itens[1], d: 0 }],
+      cupom: { codigo: "2027DEKAMBADA", percentual: 40, descontoCentavos: 7192 },
+    };
+    const pref = montarPreferencia(retrato, "https://somoskambada.com.br");
+    expect(pref.items.map((i) => i.unit_price)).toEqual([53.94, 185]);
+    const somaItens = pref.items.reduce((s, i) => s + Math.round(i.unit_price * 100) * i.quantity, 0);
+    expect(somaItens + 2437).toBe(totalDoRetratoEmCentavos(retrato));
+    const pagamento = { id: 1, status: "approved" } as Parameters<typeof montarPedido>[0]["pagamento"];
+    const p = montarPedido({ retrato, pagamento, idContato: 1, idForma: 1 });
+    expect(p.itens.map((i) => i.valor)).toEqual([53.94, 185]);
+    expect(p.parcelas[0].valor).toBeCloseTo(389.17 - 71.92, 2);
   });
 });

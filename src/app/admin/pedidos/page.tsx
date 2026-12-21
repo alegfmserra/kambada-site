@@ -677,6 +677,7 @@ export default async function PaginaAdminPedidos({
                   {r.itens.map((i) => (
                     <li key={`${r.ref}-${i.id}`}>
                       {i.quantidade}× {i.nome} — {formatarReais(i.preco * i.quantidade)}
+                      {i.desconto ? <span className="ml-1 font-semibold">−{i.desconto}%</span> : null}
                     </li>
                   ))}
                   <li className={r.entrega.retirada ? "font-semibold" : "text-texto-suave"}>
@@ -688,7 +689,9 @@ export default async function PaginaAdminPedidos({
                   </li>
                   {r.cupom && (
                     <li className="font-semibold">
-                      Cupom {r.cupom.codigo} ({r.cupom.percentual}%) — −{formatarReais(r.cupom.desconto)}
+                      Cupom {r.cupom.codigo}
+                      {new Set(r.itens.map((i) => i.desconto).filter((d) => d !== undefined)).size > 1 ? " (desconto por peça)" : ` (${r.itens.find((i) => i.desconto !== undefined)?.desconto ?? r.cupom.percentual}%)`}{" "}
+                      — −{formatarReais(r.cupom.desconto)}
                       {r.cupom.parceiro ? ` · parceiro ${r.cupom.parceiro}` : ""}
                     </li>
                   )}

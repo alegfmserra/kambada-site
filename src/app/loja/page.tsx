@@ -11,6 +11,7 @@ import SeloNotaDoSite from "@/components/loja/SeloNotaDoSite";
 import VistaDeLista from "@/components/loja/VistaDeLista";
 import { itensDeLista } from "@/lib/analytics/cliques";
 import { buscarCatalogo } from "@/lib/bling/produtos";
+import { selosDeDesconto } from "@/lib/cupons/selos";
 import { linkWhatsApp, SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
 export const revalidate = 600;
 
 export default async function Loja() {
-  const { categorias, produtos } = await buscarCatalogo();
+  const [{ categorias, produtos }, selos] = await Promise.all([buscarCatalogo(), selosDeDesconto()]);
   const daCategoria = (slug: string) =>
     produtos.filter((p) => p.categoria === slug && !p.oculto);
   /**
@@ -135,7 +136,7 @@ export default async function Loja() {
             )}
             <ul className="mt-6 grid gap-6 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3">
               {destaques(categoria.slug).mostrados.map((produto) => (
-                <CartaoProduto key={produto.slug} produto={produto} />
+                <CartaoProduto key={produto.slug} produto={produto} desconto={produto.idBling ? selos.get(produto.idBling) : 0} />
               ))}
             </ul>
             {destaques(categoria.slug).total > DESTAQUES && (

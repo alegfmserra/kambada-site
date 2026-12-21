@@ -21,7 +21,8 @@
  */
 
 import { chamarBling } from "./cliente";
-import type { RetratoPedido } from "../checkout/pedido";
+import { descontoDaPeca, type RetratoPedido } from "../checkout/pedido";
+import { precoComDesconto } from "../cupons/cupons";
 import { formatarCep } from "../checkout/cliente";
 import type { Pagamento } from "../mercadopago/cliente";
 import { emCentavos, emReais } from "../loja/dinheiro";
@@ -144,16 +145,15 @@ export function montarPedido(params: {
     dataSaida: hoje,
     dataPrevista: dataLocal(agora, Math.max(1, frete.prazo || 1)),
     contato: { id: idContato },
-    // Cupom: as peças vão com o preço cheio e o desconto, em reais, no pedido.
-    ...(retrato.cupom
-      ? { desconto: { valor: emReais(retrato.cupom.descontoCentavos), unidade: "REAL" } }
-      : {}),
+    // Cupom (20/12/2026): cada peça vai com o SEU preço já descontado, igual ao
+    // Mercado Pago. Antes ia preço cheio + desconto total no pedido, e o Bling
+    // rateava por igual — errado na NF quando cada peça tem um percentual.
     itens: retrato.itens.map((i) => ({
       produto: { id: i.id },
       descricao: i.n,
       unidade: "UN",
       quantidade: i.q,
-      valor: Number(i.p.toFixed(2)),
+      valor: retrato.cupom ? precoComDesconto(i.p, descontoDaPeca(retrato, i)) / 100 : Number(i.p.toFixed(2)),
     })),
     parcelas: [
       {
@@ -211,6 +211,11 @@ export function montarPedido(params: {
         : frete.gratis
           ? "FRETE GRÁTIS para o cliente — o custo do envio é da loja; apurar na etiqueta."
           : `Frete cobrado do cliente: R$ ${frete.valor.toFixed(2)}.`,
+      retrato.cupom
+        ? `Cupom ${retrato.cupom.codigo}: −R$ ${emReais(retrato.cupom.descontoCentavos).toFixed(2)} nas peças (${retrato.itens
+            .map((i) => `${i.n} ${descontoDaPeca(retrato, i)}%`)
+            .join("; ")}). Preço de cada item já com o desconto.`
+        : "",
       taxaMp ? `Taxa Mercado Pago: R$ ${taxaMp.toFixed(2)} (custo de canal).` : "",
       `Referência do site: ${retrato.ref}.`,
     ]

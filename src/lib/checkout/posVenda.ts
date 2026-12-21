@@ -47,7 +47,7 @@ import {
   type RegistroPedido,
 } from "../pedidos/registro";
 import { EMAILS, linkWhatsApp } from "../site";
-import type { RetratoPedido } from "./pedido";
+import { descontoDaPeca, type RetratoPedido } from "./pedido";
 
 /** O endereço que vai nos links do e-mail. */
 export function urlPublica(): string {
@@ -70,7 +70,13 @@ export function montarRegistro(
     criadoEm: agora.toISOString(),
     // LGPD: só nome e e-mail. CPF, telefone e endereço ficam no Bling.
     cliente: { nome: retrato.cliente.nome, email: retrato.cliente.email },
-    itens: retrato.itens.map((i) => ({ id: i.id, nome: i.n, quantidade: i.q, preco: i.p })),
+    itens: retrato.itens.map((i) => ({
+      id: i.id,
+      nome: i.n,
+      quantidade: i.q,
+      preco: i.p,
+      ...(retrato.cupom ? { desconto: descontoDaPeca(retrato, i) } : {}),
+    })),
     entrega: {
       descricao: retrato.frete.servico,
       valor: retrato.frete.valor,

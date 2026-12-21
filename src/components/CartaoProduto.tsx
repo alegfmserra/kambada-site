@@ -5,6 +5,7 @@ import { disponibilidade, precoExibido } from "@/lib/catalogo";
 import { fotoDoProduto } from "@/lib/fotoDoProduto";
 import { ehEdicaoLimitada, ROTULO_EDICAO_LIMITADA } from "@/lib/loja/edicaoLimitada";
 import { eixosDasOpcoes, pluralDoEixo } from "@/lib/loja/seletorDuplo";
+import { KAMBADA_2027 } from "@/lib/campanhas/kambada2027";
 
 /** Até quantas opções o cartão mostra como quadrinhos; acima disso, só o resumo. */
 const MAXIMO_DE_QUADRINHOS = 6;
@@ -43,7 +44,16 @@ function ResumoDasOpcoes({ produto }: { produto: Produto }) {
  * (respiro menor, nome e preço um degrau menores, sem a lista de opções). A foto
  * é a mesma, na mesma proporção e no mesmo recorte.
  */
-export default function CartaoProduto({ produto, compacto = false }: { produto: Produto; compacto?: boolean }) {
+export default function CartaoProduto({
+  produto,
+  compacto = false,
+  desconto = 0,
+}: {
+  produto: Produto;
+  compacto?: boolean;
+  /** Desconto da faixa com o cupom da campanha (20/12/2026); 0 = sem selo. */
+  desconto?: number;
+}) {
   const estoque = disponibilidade(produto);
   const href = `/loja/${produto.categoria}/${produto.slug}`;
   const foto = fotoDoProduto(produto);
@@ -62,6 +72,14 @@ export default function CartaoProduto({ produto, compacto = false }: { produto: 
           />
           {ehEdicaoLimitada(produto.nome) && (
             <span className="absolute left-2 top-2 rounded-full bg-kambada-grafite px-3 py-1 text-xs font-bold uppercase tracking-wider text-kambada-amarelo">{ROTULO_EDICAO_LIMITADA}</span>
+          )}
+          {desconto > 0 && (
+            <span
+              className="absolute right-2 top-2 rounded-full bg-kambada-amarelo px-3 py-1 font-display text-sm font-extrabold text-kambada-grafite shadow"
+              title={`${desconto}% de desconto com o cupom ${KAMBADA_2027.codigo}`}
+            >
+              −{desconto}%
+            </span>
           )}
         </div>
       ) : (

@@ -97,7 +97,14 @@ export default function FormularioCheckout({ pagamentoOnline }: { pagamentoOnlin
   const [problemas, setProblemas] = useState<string[]>([]);
   // Cupom: o que o cliente digita e o que o servidor confirmou.
   const [codigoCupom, setCodigoCupom] = useState("");
-  const [cupom, setCupom] = useState<{ codigo: string; percentual: number; desconto: number } | null>(null);
+  const [cupom, setCupom] = useState<{
+    codigo: string;
+    percentual: number;
+    desconto: number;
+    /** Cupom por faixa (2027 de Kambada): cada peça tem o seu percentual. */
+    porFaixa?: boolean;
+    porPeca?: Record<number, number>;
+  } | null>(null);
   const [msgCupom, setMsgCupom] = useState<string | null>(null);
   const [aplicandoCupom, setAplicandoCupom] = useState(false);
   const ultimoCepCotado = useRef<string>("");
@@ -242,13 +249,31 @@ export default function FormularioCheckout({ pagamentoOnline }: { pagamentoOnlin
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ codigo: codigoCupom, itens: pedido }),
       });
-      const d = (await r.json()) as { ok: boolean; codigo?: string; percentual?: number; desconto?: number; mensagem?: string };
+      const d = (await r.json()) as {
+        ok: boolean;
+        codigo?: string;
+        percentual?: number;
+        desconto?: number;
+        mensagem?: string;
+        porFaixa?: boolean;
+        itens?: { idBling: number; percentual: number }[];
+      };
       if (d.ok && d.codigo && d.percentual && d.desconto) {
-        setCupom({ codigo: d.codigo, percentual: d.percentual, desconto: d.desconto });
+        setCupom({
+          codigo: d.codigo,
+          percentual: d.percentual,
+          desconto: d.desconto,
+          porFaixa: d.porFaixa === true,
+          porPeca: Object.fromEntries((d.itens ?? []).map((x) => [x.idBling, x.percentual])),
+        });
         // Medição: qual cupom funcionou (o código é da loja, não é dado de quem compra).
         evento("cupom_aplicado", { cupom: d.codigo, valido: true, percentual: d.percentual });
         carrinhoDoCupom.current = chaveCarrinho;
-        setMsgCupom(`Cupom ${d.codigo} aplicado: ${d.percentual}% de desconto nas peças.`);
+        setMsgCupom(
+          d.porFaixa
+            ? `Cupom ${d.codigo} aplicado: ${formatarReais(d.desconto)} de desconto nas peças da promoção.`
+            : `Cupom ${d.codigo} aplicado: ${d.percentual}% de desconto nas peças.`,
+        );
       } else {
         setCupom(null);
         // Cupom recusado: o código digitado NÃO vai para a medição (é texto livre).
@@ -560,15 +585,32 @@ export default function FormularioCheckout({ pagamentoOnline }: { pagamentoOnlin
       <aside className="h-fit rounded-3xl border border-borda bg-superficie p-6 lg:sticky lg:top-28">
         <h2 className="font-display text-lg font-bold">Seu pedido</h2>
         <ul className="mt-4 space-y-2 text-sm">
-          {itens.map((i) => (
-            <li key={i.idBling} className="flex justify-between gap-3">
-              <span>
-                {i.quantidade}× {i.nome}
-                {i.rotulo && i.rotulo !== "Único" ? ` (${i.rotulo})` : ""}
-              </span>
-              <span className="shrink-0">{formatarReais(i.preco * i.quantidade)}</span>
-            </li>
-          ))}
+          {itens.map((i) => {
+            // Desconto desta peça (cupom por faixa: cada uma tem o seu; os outros, o mesmo em todas).
+            const pct = cupom ? (cupom.porPeca?.[i.idBling] ?? (cupom.porFaixa ? 0 : cupom.percentual)) : 0;
+            const unitario = Math.round(Math.round(i.preco * 100) * (100 - pct) / 100) / 100;
+            return (
+              <li key={i.idBling} className="flex justify-between gap-3">
+                <span>
+                  {i.quantidade}× {i.nome}
+                  {i.rotulo && i.rotulo !== "Único" ? ` (${i.rotulo})` : ""}
+                  {cupom?.porFaixa && (
+                    <span className={`ml-1 whitespace-nowrap text-xs font-semibold ${pct > 0 ? "rounded bg-kambada-amarelo px-1.5 text-kambada-grafite" : "text-texto-tenue"}`}>
+                      {pct > 0 ? `−${pct}%` : "· fora da promoção"}
+                    </span>
+                  )}
+                </span>
+                {pct > 0 ? (
+                  <span className="shrink-0 text-right">
+                    <s className="block text-xs text-texto-tenue">{formatarReais(i.preco * i.quantidade)}</s>
+                    {formatarReais(unitario * i.quantidade)}
+                  </span>
+                ) : (
+                  <span className="shrink-0">{formatarReais(i.preco * i.quantidade)}</span>
+                )}
+              </li>
+            );
+          })}
         </ul>
         {pagamentoOnline && (
           <div className="mt-4 border-t border-borda pt-4">
@@ -625,7 +667,7 @@ export default function FormularioCheckout({ pagamentoOnline }: { pagamentoOnlin
           </div>
           {cupom && (
             <div className="flex justify-between font-semibold">
-              <dt>Cupom {cupom.codigo} ({cupom.percentual}%)</dt>
+              <dt>Cupom {cupom.codigo}{cupom.porFaixa ? "" : ` (${cupom.percentual}%)`}</dt>
               <dd>−{formatarReais(cupom.desconto)}</dd>
             </div>
           )}

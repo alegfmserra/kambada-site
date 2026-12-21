@@ -60,14 +60,17 @@ export async function POST(requisicao: Request) {
   if (!codigo || !pedido) return NextResponse.json({ ok: false, mensagem: "Informe o cupom." }, { status: 422 });
 
   const validacao = validarCarrinho(pedido, await buscarCatalogo());
-  const itens = validacao.itens.map((i) => ({ p: i.precoUnitario, q: i.quantidade }));
+  const itens = validacao.itens.map((i) => ({ p: i.precoUnitario, q: i.quantidade, produto: i.idProduto }));
   const r = await validarCupom(codigo, itens);
   if (!r.ok) return NextResponse.json({ ok: false, mensagem: r.mensagem });
 
   return NextResponse.json({
     ok: true,
     codigo: r.cupom.codigo,
-    percentual: r.cupom.percentual,
+    percentual: Math.max(...r.percentuais),
+    porFaixa: r.cupom.porFaixa === true,
     desconto: emReais(r.descontoCentavos),
+    // Desconto de cada peça (pelo ID da variação), para o resumo do checkout.
+    itens: validacao.itens.map((i, k) => ({ idBling: i.idBling, percentual: r.percentuais[k] ?? 0 })),
   });
 }

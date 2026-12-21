@@ -16,6 +16,8 @@ export type PedidoDoCliente = { idBling: number; quantidade: number }[];
 
 export type ItemValidado = {
   idBling: number;
+  /** ID do produto-pai no Bling (a faixa de desconto vale para todas as variações). */
+  idProduto?: number;
   slug: string;
   categoria: string;
   nome: string;
@@ -100,6 +102,7 @@ export function validarCarrinho(
 
     itens.push({
       idBling,
+      idProduto: produto.idBling,
       slug: produto.slug,
       categoria: produto.categoria,
       nome: produto.nome,

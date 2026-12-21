@@ -24,6 +24,8 @@ import {
   type Produto,
 } from "@/lib/catalogo";
 import { ehEdicaoLimitada, ROTULO_EDICAO_LIMITADA } from "@/lib/loja/edicaoLimitada";
+import { KAMBADA_2027 } from "@/lib/campanhas/kambada2027";
+import { selosDeDesconto } from "@/lib/cupons/selos";
 import { ehEstampadaSobPedido, ehPintadaAMao, TEXTO_POSTAGEM, textoDeProducao } from "@/lib/loja/prazos";
 import { freteConfigurado } from "@/lib/frete/melhorEnvio";
 import { FRETE_GRATIS_A_PARTIR_DE } from "@/lib/frete/regras";
@@ -131,6 +133,9 @@ export default async function PaginaProduto({ params }: Props) {
   if (!categoria) notFound();
 
   const estoque = disponibilidade(produto);
+  // Campanha "2027 de Kambada" (20/12/2026): desconto da faixa desta peça com o cupom.
+  const desconto = produto.idBling ? ((await selosDeDesconto()).get(produto.idBling) ?? 0) : 0;
+  const comCupom = (v: number) => formatarReais(Math.round(Math.round(v * 100) * (100 - desconto) / 100) / 100);
   const temFaixa =
     produto.precoMaximo !== undefined && produto.precoMaximo !== produto.preco;
   const umaVariacaoSo =
@@ -279,6 +284,11 @@ export default async function PaginaProduto({ params }: Props) {
             />
 
             <div className="flex flex-col">
+              {desconto > 0 && (
+                <p className="mb-3 w-fit rounded-full bg-kambada-amarelo px-3 py-1 font-display text-sm font-extrabold text-kambada-grafite">
+                  −{desconto}% com o cupom {KAMBADA_2027.codigo}
+                </p>
+              )}
               {ehEdicaoLimitada(produto.nome) && (
                 <p className="mb-3 w-fit rounded-full bg-kambada-grafite px-3 py-1 text-xs font-bold uppercase tracking-wider text-kambada-amarelo">{ROTULO_EDICAO_LIMITADA}</p>
               )}
@@ -289,6 +299,13 @@ export default async function PaginaProduto({ params }: Props) {
               <p className="mt-5 font-display text-3xl font-bold">
                 {precoExibido(produto)}
               </p>
+              {desconto > 0 && (
+                <p className="mt-1 text-sm font-semibold">
+                  Com o cupom <span className="font-mono">{KAMBADA_2027.codigo}</span>:{" "}
+                  {temFaixa && produto.precoMaximo ? `${comCupom(produto.preco)} a ${comCupom(produto.precoMaximo)}` : comCupom(produto.preco)}{" "}
+                  até {KAMBADA_2027.fim.split("-").reverse().slice(0, 2).join("/")}. Digite o cupom no checkout.
+                </p>
+              )}
               {temFaixa && (
                 <p className="mt-1 text-sm text-texto-tenue">
                   {(produto.opcoes ?? []).some((o) => o.atributos?.suporte)

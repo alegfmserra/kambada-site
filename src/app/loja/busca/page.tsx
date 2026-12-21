@@ -9,6 +9,7 @@ import VistaDeLista from "@/components/loja/VistaDeLista";
 import { itensDeLista } from "@/lib/analytics/cliques";
 import { buscarCatalogo } from "@/lib/bling/produtos";
 import { buscarProdutos, lerTermo, TAMANHO_MAXIMO_DO_TERMO } from "@/lib/loja/busca";
+import { selosDeDesconto } from "@/lib/cupons/selos";
 import { linkWhatsApp } from "@/lib/site";
 
 /** Tipado à mão: PageProps só existe depois do build. */
@@ -29,7 +30,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function Busca({ searchParams }: Props) {
   const termo = lerTermo((await searchParams).q);
-  const { categorias, produtos } = await buscarCatalogo();
+  const [{ categorias, produtos }, selos] = await Promise.all([buscarCatalogo(), selosDeDesconto()]);
   const achados = buscarProdutos(produtos, categorias, termo);
   const vazio = termo !== "" && achados.length === 0;
 
@@ -90,7 +91,7 @@ export default async function Busca({ searchParams }: Props) {
             <VistaDeLista nome="Busca" itens={itensDeLista(achados)} />
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-lista="Busca">
               {achados.map((produto) => (
-                <CartaoProduto key={produto.slug} produto={produto} />
+                <CartaoProduto key={produto.slug} produto={produto} desconto={produto.idBling ? selos.get(produto.idBling) : 0} />
               ))}
             </ul>
           </div>

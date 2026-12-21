@@ -18,7 +18,7 @@
 import { emCentavos } from "../loja/dinheiro";
 import { parcelasPermitidas } from "../loja/parcelas";
 import { precoComDesconto } from "../cupons/cupons";
-import type { RetratoPedido } from "../checkout/pedido";
+import { descontoDaPeca, type RetratoPedido } from "../checkout/pedido";
 
 const API = "https://api.mercadopago.com";
 
@@ -102,7 +102,7 @@ export function montarPreferencia(retrato: RetratoPedido, urlDoSite: string, ago
       // Com cupom, o preço de cada peça já vai descontado: a soma dos itens
       // bate exatamente com o total (o arredondamento é por unidade).
       unit_price: retrato.cupom
-        ? precoComDesconto(i.p, retrato.cupom.percentual) / 100
+        ? precoComDesconto(i.p, descontoDaPeca(retrato, i)) / 100
         : Number(i.p.toFixed(2)),
       currency_id: "BRL",
     })),

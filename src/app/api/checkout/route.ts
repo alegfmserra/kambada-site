@@ -107,15 +107,17 @@ export async function POST(requisicao: Request) {
   // cliente aplicou). Inválido agora → o cliente decide se segue sem ele.
   let cupomDoRetrato: RetratoPedido["cupom"];
   let descontoCentavos = 0;
+  let percentuais: number[] = [];
   if (typeof corpo.cupom === "string" && corpo.cupom.trim()) {
     const c = await validarCupom(
       corpo.cupom,
-      validacao.itens.map((i) => ({ p: i.precoUnitario, q: i.quantidade })),
+      validacao.itens.map((i) => ({ p: i.precoUnitario, q: i.quantidade, produto: i.idProduto })),
     );
     if (!c.ok) {
       return NextResponse.json({ erro: c.mensagem, motivo: "cupom" }, { status: 409 });
     }
     descontoCentavos = c.descontoCentavos;
+    percentuais = c.percentuais;
     cupomDoRetrato = {
       codigo: c.cupom.codigo,
       percentual: c.cupom.percentual,
@@ -169,11 +171,13 @@ export async function POST(requisicao: Request) {
     const retrato: RetratoPedido = {
       v: VERSAO_RETRATO,
       ref: novaReferencia(),
-      itens: validacao.itens.map((i) => ({
+      itens: validacao.itens.map((i, k) => ({
         id: i.idBling,
         q: i.quantidade,
         p: i.precoUnitario,
         n: i.rotulo && i.rotulo !== "Único" ? `${i.nome} (${i.rotulo})` : i.nome,
+        // Desconto do cupom NESTA peça (% inteiro); só vai quando há cupom.
+        ...(cupomDoRetrato ? { d: percentuais[k] ?? 0 } : {}),
       })),
       frete: freteDoRetrato,
       cliente,

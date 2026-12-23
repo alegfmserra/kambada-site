@@ -74,7 +74,7 @@ export default function TabelaFaixas({
         <p className="mt-1 text-sm text-texto-suave">
           Lê a aba <strong>Produtos</strong>: a faixa vem do &quot;Desconto decidido&quot; (quando preenchido) ou da
           &quot;Faixa sugerida&quot;, e o teto do &quot;Desconto máx. sem prejuízo&quot;. Substitui as faixas de
-          todos os produtos. &quot;Avaliar&quot; e peças sem custo entram em FORA.
+          todos os produtos. &quot;Avaliar&quot; entra em FORA; peça sem custo leva a faixa da planilha.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <input name="planilha" type="file" accept=".xlsx" required className="text-sm" />
@@ -116,8 +116,8 @@ export default function TabelaFaixas({
             <span className="self-center text-sm text-texto-tenue">FORA = 0%</span>
           </div>
           <p className="mt-3 text-sm text-texto-suave">
-            {contagem.map(([f, n]) => `${f}: ${n}`).join(" · ")}. Nenhuma peça passa do próprio teto; peça sem custo
-            confirmado só pode ficar em FORA. Produto novo, que ainda não está aqui, fica em FORA.
+            {contagem.map(([f, n]) => `${f}: ${n}`).join(" · ")}. Peça com custo cadastrado não passa do próprio teto; peça
+            sem custo leva o desconto da faixa, sem limite. Produto novo, que ainda não está aqui, fica em FORA.
           </p>
         </div>
 
@@ -161,7 +161,7 @@ export default function TabelaFaixas({
                   {itens.map((l) => {
                     const f = faixas[l.id] ?? "FORA";
                     const pct = pctDaFaixa(f);
-                    const passa = f !== "FORA" && (l.teto === null || pct > l.teto);
+                    const passa = f !== "FORA" && l.teto !== null && pct > l.teto;
                     const final = (v: number) => formatarReais(Math.round(Math.round(v * 100) * (100 - pct) / 100) / 100);
                     return (
                       <tr key={l.id} className="border-t border-borda">
@@ -185,7 +185,7 @@ export default function TabelaFaixas({
                         <td className="py-2 pr-3">
                           {passa ? (
                             <span className="font-semibold text-red-500">
-                              {l.teto === null ? "sem custo: fica em FORA" : `passa do teto (${pct}% > ${l.teto}%)`}
+                              passa do teto ({pct}% &gt; {l.teto}%)
                             </span>
                           ) : pct > 0 ? (
                             <strong>−{pct}%</strong>

@@ -10,8 +10,9 @@
  * Regras:
  *  - produto sem faixa = FORA: peça nova nunca entra no desconto sem querer;
  *  - cada produto tem um TETO (o "desconto máx. sem prejuízo" da planilha do Fred); o
- *    desconto nunca passa dele, e produto sem teto conhecido (custo não confirmado)
- *    não tem desconto;
+ *    desconto nunca passa dele. Produto sem teto conhecido (custo ainda não cadastrado)
+ *    leva o percentual da faixa sem limite: era barrado em FORA, e o Alexandre tirou a
+ *    trava em 23/12/2026 ("excluir essa barreira") — a decisão da faixa fica com ele;
  *  - a tabela fica num arquivo JSON na pasta persistente do servidor, ao lado dos
  *    cupons, e sobrevive aos deploys. O teto (margem) NÃO vai para o repositório,
  *    que é público: entra pela planilha carregada no painel.
@@ -28,7 +29,7 @@ export type FaixaComDesconto = Exclude<Faixa, "FORA">;
 
 export type ProdutoNaFaixa = {
   faixa: Faixa;
-  /** Desconto máximo sem prejuízo, em % inteiro (arredondado para baixo). null = custo não confirmado. */
+  /** Desconto máximo sem prejuízo, em % inteiro (arredondado para baixo). null = custo não cadastrado: sem limite. */
   teto: number | null;
   /** Nome do produto quando a faixa foi gravada — só para leitura humana do arquivo. */
   nome?: string;
@@ -59,20 +60,20 @@ export function percentualDaFaixa(tabela: TabelaFaixas, faixa: Faixa): number {
 }
 
 /**
- * Desconto (% inteiro) de uma peça. Produto fora da tabela, em FORA ou sem teto
- * conhecido → 0. Nunca passa do teto.
+ * Desconto (% inteiro) de uma peça. Produto fora da tabela ou em FORA → 0. Com teto
+ * conhecido, nunca passa dele; sem teto (custo não cadastrado), vale o da faixa.
  */
 export function percentualDaPeca(tabela: TabelaFaixas, idProduto: number | undefined): number {
   if (!idProduto) return 0;
   const p = tabela.produtos[String(idProduto)];
-  if (!p || p.teto === null || p.teto === undefined) return 0;
-  return Math.max(0, Math.min(percentualDaFaixa(tabela, p.faixa), p.teto));
+  if (!p) return 0;
+  const pct = percentualDaFaixa(tabela, p.faixa);
+  return Math.max(0, p.teto === null || p.teto === undefined ? pct : Math.min(pct, p.teto));
 }
 
 /** Por que esta faixa não pode ser gravada neste produto (ou null, se pode). */
 export function problemaDaFaixa(tabela: TabelaFaixas, faixa: Faixa, teto: number | null): string | null {
-  if (faixa === "FORA") return null;
-  if (teto === null) return "sem custo confirmado, só pode ficar em FORA";
+  if (faixa === "FORA" || teto === null) return null;
   const pct = percentualDaFaixa(tabela, faixa);
   if (pct > teto) return `${faixa} dá ${pct}%, acima do teto de ${teto}%`;
   return null;
@@ -152,7 +153,7 @@ export type ResultadoCarga = {
   semProdutoNoSite: string[];
   /** Produtos do site que não estão na planilha (ficam em FORA). */
   foraDaPlanilha: string[];
-  /** Faixa sugerida rebaixada para FORA porque passaria do teto ou não tem teto. */
+  /** Faixa sugerida rebaixada para FORA porque passaria do teto. */
   rebaixados: string[];
 };
 

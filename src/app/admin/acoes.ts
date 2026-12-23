@@ -514,9 +514,9 @@ export async function carregarPlanilhaFaixas(_anterior: EstadoFaixas, formulario
   await salvarFaixasEmDisco({ ...tabela, produtos: carga.produtos, origem: arquivo.name.slice(0, 120) });
   refazerVitrine();
   const avisos = [
-    ...(carga.rebaixados.length ? [`Ficaram em FORA (passariam do teto ou sem custo): ${carga.rebaixados.join(", ")}.`] : []),
+    ...(carga.rebaixados.length ? [`Ficaram em FORA (passariam do teto): ${carga.rebaixados.join(", ")}.`] : []),
     ...(carga.semProdutoNoSite.length ? [`Na planilha, mas sem produto com o mesmo nome no site: ${carga.semProdutoNoSite.join(", ")}.`] : []),
-    ...(carga.foraDaPlanilha.length ? [`No site, mas fora da planilha (ficam em FORA, sem teto): ${carga.foraDaPlanilha.join(", ")}.`] : []),
+    ...(carga.foraDaPlanilha.length ? [`No site, mas fora da planilha (ficam em FORA até você escolher a faixa): ${carga.foraDaPlanilha.join(", ")}.`] : []),
   ];
   return { ok: `${Object.keys(carga.produtos).length} produtos carregados da planilha.`, avisos };
 }

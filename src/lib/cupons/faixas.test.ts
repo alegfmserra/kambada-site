@@ -32,13 +32,14 @@ describe("faixas de desconto", () => {
     expect(percentualDaPeca(tabela, 999)).toBe(0);
     expect(percentualDaPeca(tabela, undefined)).toBe(0);
   });
-  it("nunca passa do teto, e sem teto não há desconto", () => {
+  it("nunca passa do teto; sem custo cadastrado vale o percentual da faixa", () => {
     expect(percentualDaPeca(tabela, 5)).toBe(30);
-    expect(percentualDaPeca(tabela, 6)).toBe(0);
+    expect(percentualDaPeca(tabela, 6)).toBe(40);
   });
-  it("recusa faixa acima do teto ou sem custo", () => {
+  it("recusa faixa acima do teto; peça sem custo aceita qualquer faixa", () => {
     expect(problemaDaFaixa(tabela, "QUEIMA", 30)).toMatch(/teto de 30%/);
-    expect(problemaDaFaixa(tabela, "LENTO", null)).toMatch(/sem custo/);
+    expect(problemaDaFaixa(tabela, "LENTO", null)).toBeNull();
+    expect(problemaDaFaixa(tabela, "QUEIMA", null)).toBeNull();
     expect(problemaDaFaixa(tabela, "FORA", null)).toBeNull();
     expect(problemaDaFaixa(tabela, "QUEIMA", 40)).toBeNull();
   });
@@ -74,10 +75,10 @@ describe("faixas de desconto", () => {
     );
     expect(carga.produtos["10"]).toMatchObject({ faixa: "QUEIMA", teto: 54 });
     expect(carga.produtos["11"]).toMatchObject({ faixa: "FORA", teto: 30 });
-    expect(carga.produtos["12"]).toMatchObject({ faixa: "FORA", teto: null });
+    expect(carga.produtos["12"]).toMatchObject({ faixa: "QUEIMA", teto: null });
     expect(carga.semProdutoNoSite).toEqual(["Peça que não está no site"]);
     expect(carga.foraDaPlanilha).toEqual(["Lançamento Novo"]);
-    expect(carga.rebaixados).toHaveLength(2);
+    expect(carga.rebaixados).toHaveLength(1);
   });
 });
 

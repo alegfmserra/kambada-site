@@ -223,7 +223,8 @@ export async function lerPlanilhaDoFred(conteudo: ArrayBuffer): Promise<LinhaPla
     if (!colunas) {
       const titulos = celulas.map((c) => normalizarNome(String(c ?? "")));
       const ix = (t: string) => titulos.findIndex((x) => x.startsWith(t));
-      if (ix("produto") > 0 && ix("faixa sugerida") > 0) {
+      // Planilha do Fred (com "Faixa sugerida") ou a de decisão, só com "Produto" e "Desconto decidido".
+      if (ix("produto") > 0 && (ix("faixa sugerida") > 0 || ix("desconto decidido") > 0)) {
         colunas = {
           nome: ix("produto"),
           teto: ix("desconto max"),
@@ -238,10 +239,11 @@ export async function lerPlanilhaDoFred(conteudo: ArrayBuffer): Promise<LinhaPla
     linhas.push({
       nome,
       teto: colunas.teto > 0 ? celulas[colunas.teto] : undefined,
-      sugerida: celulas[colunas.sugerida],
+      sugerida: colunas.sugerida > 0 ? celulas[colunas.sugerida] : undefined,
       decidido: colunas.decidido > 0 ? celulas[colunas.decidido] : undefined,
     });
   });
-  if (!colunas) throw new Error('Não achei as colunas "Produto" e "Faixa sugerida" na aba "Produtos".');
+  if (!colunas)
+    throw new Error('Não achei as colunas "Produto" e "Desconto decidido" (ou "Faixa sugerida") na aba "Produtos".');
   return linhas;
 }

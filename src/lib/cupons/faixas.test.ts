@@ -80,6 +80,25 @@ describe("faixas de desconto", () => {
     expect(carga.foraDaPlanilha).toEqual(["Lançamento Novo"]);
     expect(carga.rebaixados).toHaveLength(1);
   });
+  it("planilha sem teto mantém o teto já gravado (e ainda rebaixa quem passa dele)", () => {
+    const carga = montarCarga(
+      [
+        { nome: "A", teto: undefined, sugerida: undefined, decidido: 0.4 },
+        { nome: "B", teto: undefined, sugerida: undefined, decidido: 0.4 },
+        { nome: "C", teto: undefined, sugerida: undefined, decidido: 0.2 },
+      ],
+      [
+        { idBling: 1, nome: "A" },
+        { idBling: 2, nome: "B" },
+        { idBling: 3, nome: "C" },
+      ],
+      PERCENTUAIS_PADRAO,
+      { "1": 54, "2": 30 },
+    );
+    expect(carga.produtos["1"]).toMatchObject({ faixa: "QUEIMA", teto: 54 });
+    expect(carga.produtos["2"]).toMatchObject({ faixa: "FORA", teto: 30 });
+    expect(carga.produtos["3"]).toMatchObject({ faixa: "LENTO", teto: null });
+  });
 });
 
 describe("cupom por faixa (2027 de Kambada)", () => {

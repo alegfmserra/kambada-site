@@ -510,6 +510,7 @@ export async function carregarPlanilhaFaixas(_anterior: EstadoFaixas, formulario
     linhas,
     produtos.filter((p) => !p.oculto),
     tabela.percentuais,
+    Object.fromEntries(Object.entries(tabela.produtos).map(([id, p]) => [id, p.teto ?? null])),
   );
   await salvarFaixasEmDisco({ ...tabela, produtos: carga.produtos, origem: arquivo.name.slice(0, 120) });
   refazerVitrine();

@@ -161,6 +161,12 @@ export function montarCarga(
   linhas: LinhaPlanilha[],
   catalogo: { idBling?: number; nome: string }[],
   percentuais: Record<FaixaComDesconto, number>,
+  /**
+   * Tetos já gravados, por ID. Linha sem teto na planilha (coluna ausente ou célula
+   * vazia) mantém o teto que já estava gravado: a planilha de decisão do Alexandre
+   * (só "Desconto decidido") não apaga os tetos que vieram da planilha do Fred.
+   */
+  tetosAtuais: Record<string, number | null> = {},
 ): ResultadoCarga {
   const porNome = new Map<string, { idBling: number; nome: string }>();
   for (const p of catalogo) if (p.idBling) porNome.set(normalizarNome(p.nome), { idBling: p.idBling, nome: p.nome });
@@ -175,7 +181,10 @@ export function montarCarga(
       semProdutoNoSite.push(l.nome);
       continue;
     }
-    const teto = tetoEmPercentual(l.teto);
+    const teto =
+      l.teto === undefined || l.teto === null || l.teto === ""
+        ? (tetosAtuais[String(achado.idBling)] ?? null)
+        : tetoEmPercentual(l.teto);
     let faixa = faixaDaLinha(l, percentuais);
     if (problemaDaFaixa(tabela, faixa, teto)) {
       rebaixados.push(`${achado.nome} (${faixa})`);

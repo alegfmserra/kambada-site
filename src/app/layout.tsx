@@ -10,7 +10,7 @@ import Cabecalho from "@/components/Cabecalho";
 import AvisoAdicionado from "@/components/carrinho/AvisoAdicionado";
 import { ProvedorCarrinho } from "@/components/carrinho/ProvedorCarrinho";
 import PopupBlackKambada from "@/components/PopupBlackKambada";
-import PopupNatal from "@/components/PopupNatal";
+import Popup2027 from "@/components/Popup2027";
 import PesquisaSatisfacao from "@/components/PesquisaSatisfacao";
 import Rodape from "@/components/Rodape";
 import { EH_PRODUCAO, SITE } from "@/lib/site";
@@ -102,7 +102,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <BotaoWhatsApp />
           <PesquisaSatisfacao />
           <PopupBlackKambada />
-          <PopupNatal />
+          <Popup2027 />
         </ProvedorCarrinho>
         <Analytics />
         <RegistrarOrigem />

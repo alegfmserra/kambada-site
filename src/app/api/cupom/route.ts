@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { buscarCatalogo } from "@/lib/bling/produtos";
 import { lerPedidoDoCliente, validarCarrinho } from "@/lib/carrinho/validar";
 import { BLACK } from "@/lib/campanhas/black";
+import { KAMBADA_2027 } from "@/lib/campanhas/kambada2027";
 import { normalizarCodigo, validarCupom } from "@/lib/cupons/cupons";
+import { selosDeDesconto } from "@/lib/cupons/selos";
 import { emReais } from "@/lib/loja/dinheiro";
 
 export const dynamic = "force-dynamic";
@@ -30,11 +32,20 @@ function dentroDoLimite(ip: string): boolean {
 
 /**
  * GET ?campanha=black -> o cupom da Black Kambada ainda pode ser usado? (18/11/2026)
- * Só responde pelo código que a própria loja anuncia na faixa e no pop-up: não
+ * GET ?campanha=2027 -> idem para o 2027 de Kambada, com o maior desconto das faixas (24/12/2026).
+ * Só responde pelos códigos que a própria loja anuncia na faixa e no pop-up: não
  * serve para testar outros códigos. Sem dado de ninguém na resposta.
  */
 export async function GET(requisicao: Request) {
-  if (new URL(requisicao.url).searchParams.get("campanha") !== "black") {
+  const campanha = new URL(requisicao.url).searchParams.get("campanha");
+  if (campanha === "2027") {
+    // A peça com o maior selo passa pela mesma validação do checkout (pausa, datas e limite de usos).
+    const maior = [...(await selosDeDesconto())].sort((a, b) => b[1] - a[1])[0];
+    const r = maior ? await validarCupom(KAMBADA_2027.codigo, [{ p: 100, q: 1, produto: maior[0] }]).catch(() => null) : null;
+    const disponivel = r?.ok === true;
+    return NextResponse.json({ ok: true, disponivel, percentual: disponivel ? maior[1] : 0 }, { headers: { "Cache-Control": "no-store" } });
+  }
+  if (campanha !== "black") {
     return NextResponse.json({ ok: false }, { status: 404 });
   }
   // Uma peça de R$ 1 só para a conta do desconto dar positivo: o que interessa é validade e limite de usos.

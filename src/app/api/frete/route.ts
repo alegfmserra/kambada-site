@@ -58,7 +58,7 @@ export async function POST(requisicao: Request) {
   // não dá desconto e frete grátis em cima do mesmo valor cheio.
   let subtotalCentavos = validacao.subtotalCentavos;
   if (typeof corpo.cupom === "string" && corpo.cupom.trim()) {
-    const c = await validarCupom(corpo.cupom, validacao.itens.map((i) => ({ p: i.precoUnitario, q: i.quantidade })));
+    const c = await validarCupom(corpo.cupom, validacao.itens.map((i) => ({ p: i.precoUnitario, q: i.quantidade, produto: i.idProduto })));
     if (c.ok) subtotalCentavos -= c.descontoCentavos;
   }
   const subtotal = emReais(subtotalCentavos);

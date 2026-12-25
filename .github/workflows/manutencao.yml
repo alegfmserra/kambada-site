@@ -22,7 +22,45 @@ jobs:
         run: |
           if [ -z "$SEGREDO" ]; then echo "MANUTENCAO_SECRET não configurado no GitHub"; exit 1; fi
           # -L: a borda da Hostinger devolve de vez em quando um 307 para o mesmo endereço (22/10/2026);
-          # --max-time/--retry: um reimplante do site não pode travar a rodada por minutos (curl 28).
-          codigo=$(curl -sS -L --max-time 120 --retry 3 --retry-delay 20 --retry-all-errors -o resposta.json -w "%{http_code}" -H "Authorization: Bearer $SEGREDO" "$URL/api/manutencao")
-          echo "HTTP $codigo"; cat resposta.json; echo
-          test "$codigo" = "200"
+          # --max-time e 4 tentativas: um reimplante do site não pode travar a rodada por minutos (curl 28).
+          # Na 1ª falha, testa a página inicial e /api/saude na hora (25/12/2026): o aviso passa a dizer
+          # se o problema é no site inteiro ou só na manutenção. O diagnóstico nunca muda o resultado.
+          PAUSA="${PAUSA:-20}"
+          sondar() { curl -sS -L --connect-timeout 15 --max-time 45 -o /dev/null -w "%{http_code}" "$1" || true; }
+          diagnosticar() {
+            home=$(sondar "$URL/?sonda=$GITHUB_RUN_ID")
+            saude=$(sondar "$URL/api/saude")
+            rede=$(sondar "${CONTROLE:-https://api.github.com/zen}")
+            if [ "$home" = "200" ] && [ "$saude" = "200" ]; then
+              causa="o site está no ar e as integrações respondem; o problema é só na rotina de manutenção"
+            elif [ "$home" = "200" ] && [ "$saude" = "503" ]; then
+              causa="o site está no ar, mas uma integração falhou (Bling, Melhor Envio, Mercado Pago ou e-mail)"
+            elif [ "$home" = "200" ]; then
+              causa="a página inicial abre, mas o servidor do site não respondeu direito em /api/saude"
+            elif [ "$home" = "000" ] && [ "$rede" = "000" ]; then
+              causa="a máquina do GitHub está sem rede; não dá para concluir nada sobre o site"
+            elif [ "$home" = "000" ]; then
+              causa="o GitHub não conseguiu resposta do site: ou caiu, ou a Hostinger bloqueou esta máquina. Abrir o site no celular para saber"
+            else
+              causa="a página inicial respondeu com erro; o problema parece ser no site inteiro"
+            fi
+            diagnostico="$causa (início: $home, saúde: $saude, rede do GitHub: $rede)"
+            echo "Diagnóstico $(TZ=America/Fortaleza date '+%d/%m %H:%M') (São Luís): $diagnostico"
+          }
+          diagnostico=""
+          for tentativa in 1 2 3 4; do
+            : > resposta.json
+            codigo=$(curl -sS -L --max-time 120 -o resposta.json -w "%{http_code}" -H "Authorization: Bearer $SEGREDO" "$URL/api/manutencao") || codigo="000"
+            echo "Tentativa $tentativa: HTTP $codigo"; cat resposta.json; echo
+            if [ "$codigo" = "200" ]; then
+              if [ -n "$diagnostico" ]; then echo "::warning title=Manutenção passou na tentativa $tentativa::Na 1ª falha: $diagnostico"; fi
+              exit 0
+            fi
+            if [ -z "$diagnostico" ]; then diagnosticar; fi
+            # Só insiste no que pode ser passageiro; senha errada (401) não melhora repetindo.
+            case "$codigo" in 000|408|429|5??) ;; *) break ;; esac
+            if [ "$tentativa" -lt 4 ]; then sleep "$PAUSA"; fi
+          done
+          echo "::error title=Manutenção falhou (HTTP $codigo)::Na 1ª falha: $diagnostico"
+          echo "**Manutenção falhou (HTTP $codigo).** Na 1ª falha: $diagnostico" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
